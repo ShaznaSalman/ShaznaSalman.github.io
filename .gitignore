@@ -1,0 +1,5 @@
+dist/
+*.pdf
+!resume.pdf
+.env*
+__pycache__/
