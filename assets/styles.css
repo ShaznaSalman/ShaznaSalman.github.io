@@ -1,0 +1,61 @@
+/* ============================================================
+   NIGHT SHIFT TERMINAL
+   A cozy, lamp-lit room high above a rainy neon city.
+   Sea-green neon = the machine. Amber = the warmth of the room.
+
+   Contrast (night): text/bg 15.8:1 · muted/bg 7.9:1 · accent/bg 13:1
+   Contrast (day):   text/bg 16.4:1 · muted/bg 6.6:1 · accent-text/bg 5.4:1
+   ============================================================ */
+:root {
+  --bg: #040a12;
+  --bg-2: #081524;
+  --surface: #091623;
+  --text: #dcf2fa;
+  --muted: #8fb0c2;
+  --line: #13283a;
+  --line-strong: #1f4560;
+  --accent: #3ce0ff;           /* neon aqua */
+  --accent-2: #2bf5b0;         /* sea-green, used sparingly */
+  --blue: #4d7dff;
+  --accent-text: #3ce0ff;
+  --accent-ink: #03101a;
+  --accent-dim: rgb(60 224 255 / .16);
+  --glow: 0 0 .4em rgb(60 224 255 / .35);
+  --warm: #ffb45e;             /* amber lamp light */
+  --warm-dim: rgb(255 180 94 / .12);
+  --warm-glow: 0 0 .5em rgb(255 180 94 / .5);
+  --invert-bg: #dcf2fa;
+  --invert-text: #040a12;
+  --scan: .022;
+
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --step-mega: clamp(3rem, 9.5vw, 9rem);
+  --step-h1: clamp(2.4rem, 5vw + 1rem, 5rem);
+  --step-h2: clamp(1.9rem, 3vw + 1rem, 3.2rem);
+  --step-h3: clamp(1.45rem, 1.4vw + 1rem, 2.2rem);
+  --step-lead: clamp(1.15rem, .7vw + 1rem, 1.45rem);
+  --step-body: 1.0625rem;
+  --step-small: .875rem;
+  --step-xs: .75rem;
+
+  --space-1: .5rem;  --space-2: 1rem;  --space-3: 1.5rem;
+  --space-4: 2.5rem; --space-5: 4rem;  --space-6: 7rem;
+
+  --radius: 10px;
+  --radius-lg: 18px;
+  --cut: 16px;                 /* HUD corner cut */
+  --max: 76rem;
+  --measure: 38rem;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+}
+
+/* Day mode: a foggy morning after the night shift */
+:root[data-theme="light"] {
+  --bg: #e8f1f6; --bg-2: #d9e7ef; --surface: #f3f8fb; --text: #061a26; --muted: #3d5a6a;
+  --line: #c2d5e0; --line-strong: #8fb0c3; --accent: #0aa5c8; --accent-text: #066f8a; --accent-ink: #ffffff; --accent-2: #08795a; --blue: #2f5fe0;
+  --accent-dim: rgb(10 165 200 / .12); --glow: none; --warm: #8f4c00; --warm-dim: rgb(143 76 0 / .1); --warm-glow: none;
+  --invert-bg: #061a26; --invert-text: #e8f1f6; --scan: 0;
+}
