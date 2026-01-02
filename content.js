@@ -25,4 +25,11 @@ window.CONTENT = {
     timezone: "Asia/Colombo",
     description: "Shazna Salman, software engineer in Sri Lanka. Full-stack products, explainable ML and research on graduate employability."
   },
+
+  links: {
+    email: "shaznasalman10@gmail.com",
+    github: "https://github.com/ShaznaSalman",
+    linkedin: "https://www.linkedin.com/in/shaznasalman10",
+    resume: ""              // use a version WITHOUT your home address and referees' phone numbers
+  },
 };
