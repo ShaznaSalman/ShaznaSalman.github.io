@@ -32,4 +32,15 @@ window.CONTENT = {
     linkedin: "https://www.linkedin.com/in/shaznasalman10",
     resume: ""              // use a version WITHOUT your home address and referees' phone numbers
   },
+
+  // ---------- Categories: the groups on the "All projects" page, in order ----------
+  // Every project below has a category that matches one of these ids.
+  categories: [
+    { id: "data", name: "Data & machine learning" },
+    { id: "business", name: "Business systems" },
+    { id: "apps", name: "Apps & games" },
+    { id: "web", name: "Websites" },
+    { id: "algorithms", name: "Algorithms & APIs" },
+    { id: "hardware", name: "IoT & robotics" }
+  ],
 };
