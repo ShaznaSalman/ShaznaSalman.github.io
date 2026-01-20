@@ -179,3 +179,21 @@ a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickn
 .nav .nav-cta { background: var(--accent); color: var(--accent-ink); font-weight: 600; box-shadow: var(--glow); }
 .nav .nav-cta:hover { background: var(--warm); color: var(--accent-ink); box-shadow: var(--warm-glow); }
 .nav-hide-sm { display: none; }
+
+/* ---------- Buttons ---------- */
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.btn {
+  position: relative; display: inline-flex; align-items: center; gap: .55em;
+  min-height: 48px; padding: 0 1.3rem;
+  border: 1.5px solid var(--line-strong); color: var(--text); background: transparent;
+  font-family: var(--font-mono); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em;
+  text-decoration: none; cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  transition: color .25s, background-color .25s, border-color .25s, box-shadow .25s;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent-text); background: var(--accent-dim); }
+.btn .arrow { display: inline-block; transition: transform .35s var(--ease); }
+.btn:hover .arrow { transform: translate(3px, -3px); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn-primary:hover { background: var(--warm); border-color: var(--warm); color: var(--accent-ink); }
+.btn-sm { min-height: 40px; padding: 0 .95rem; font-size: .75rem; }
