@@ -261,3 +261,9 @@ a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickn
 }
 .marquee li::after { content: "◆"; color: var(--accent); font-size: .6em; text-shadow: var(--glow); }
 @keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---------- Sections ---------- */
+.section { padding: clamp(4rem, 9vw, 7.5rem) 0; }
+.section-head { display: grid; gap: var(--space-2); margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+.section-head h2 { max-width: 18ch; }
+.section-head .label { display: flex; gap: .6rem; }
