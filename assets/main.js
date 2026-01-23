@@ -37,4 +37,15 @@
   var name = has(site.name) ? site.name.trim() : "";
   var first = name.split(/\s+/)[0] || "";
   var initials = name ? name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join("").toUpperCase() : "··";
+
+  // ---------- theme toggle ----------
+  var root = document.documentElement;
+  function currentTheme() {
+    return root.getAttribute("data-theme") || "dark"; // night shift is the default
+  }
+  // one icon for both themes: the sun's rays fold in while a shadow slides over it
+  var rays = [0, 45, 90, 135, 180, 225, 270, 315].map(function (d) { return '<path d="M12 1.8v2.4" transform="rotate(' + d + ' 12 12)"/>'; }).join("");
+  var ICON = '<svg class="sky" viewBox="0 0 24 24" aria-hidden="true"><mask id="sky-mask"><rect width="24" height="24" fill="#fff"/><circle class="sky-shadow" cx="16.8" cy="7.6" r="7.4" fill="#000"/></mask>' +
+    '<g mask="url(#sky-mask)"><circle class="sky-disc" cx="12" cy="12" r="9" fill="currentColor"/></g>' +
+    '<g class="sky-rays" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' + rays + "</g></svg>";
 })();
