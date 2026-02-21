@@ -48,4 +48,55 @@
   var ICON = '<svg class="sky" viewBox="0 0 24 24" aria-hidden="true"><mask id="sky-mask"><rect width="24" height="24" fill="#fff"/><circle class="sky-shadow" cx="16.8" cy="7.6" r="7.4" fill="#000"/></mask>' +
     '<g mask="url(#sky-mask)"><circle class="sky-disc" cx="12" cy="12" r="9" fill="currentColor"/></g>' +
     '<g class="sky-rays" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' + rays + "</g></svg>";
+
+  // ---------- header ----------
+  set("#site-header", '<div class="wrap"><div class="nav-bar">' +
+    '<a class="logo" href="index.html" aria-label="' + esc(name || "Home") + ' — home">' +
+      '<span class="monogram" aria-hidden="true">' + esc(initials) + "</span>" +
+      '<span class="logo-name">' + (name ? esc(name) : slot("your name")) + "</span></a>" +
+    '<nav class="nav" aria-label="Main"><ul>' +
+      '<li><a href="index.html#work"' + (page === "project" || page === "projects" ? ' aria-current="page"' : "") + ">Work</a></li>" +
+      '<li><a href="about.html"' + (page === "about" ? ' aria-current="page"' : "") + ">About</a></li>" +
+      (C.academic ? '<li class="nav-hide-sm"><a href="academic.html"' + (page === "academic" ? ' aria-current="page"' : "") + ">Teaching</a></li>" : "") +
+      (has(links.resume) ? '<li class="nav-hide-sm">' + ext(links.resume, "Resume") + "</li>" : "") +
+    "</ul>" +
+    '<button class="icon-btn" id="theme-toggle" type="button"></button>' +
+    '<a class="nav-cta" href="#contact">Contact</a>' +
+    "</nav></div></div>");
+
+  var toggle = $("#theme-toggle");
+  toggle.innerHTML = ICON;
+  function labelToggle() {
+    toggle.setAttribute("aria-label", currentTheme() === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  }
+  labelToggle();
+  function applyTheme(next) {
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    labelToggle();
+    document.dispatchEvent(new Event("themechange"));
+  }
+  var switches = 0;
+  toggle.addEventListener("click", function () {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    if (reduce) { applyTheme(next); return; }
+    var id = ++switches;
+    function done() { if (id === switches) root.classList.remove("theme-wipe", "theme-fade"); }
+    // browsers without view transitions get a soft colour fade
+    if (!document.startViewTransition) {
+      root.classList.add("theme-fade");
+      applyTheme(next);
+      setTimeout(done, 700);
+      return;
+    }
+    // the new theme spreads out from the button in a growing circle
+    var r = toggle.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    root.style.setProperty("--wipe-x", x + "px");
+    root.style.setProperty("--wipe-y", y + "px");
+    root.style.setProperty("--wipe-r", Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + "px");
+    root.classList.add("theme-wipe");
+    var vt = document.startViewTransition(function () { applyTheme(next); });
+    vt.ready.catch(function () {}); // skipped when clicked again quickly
+    vt.finished.then(done, done);
+  });
 })();
