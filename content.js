@@ -69,5 +69,28 @@ window.CONTENT = {
       outcome: "",
       reflection: ""
     },
+    {
+      slug: "retinatrace",
+      category: "data",
+      featured: true,
+      name: "RetinaTrace",
+      oneLiner: "Five-stage diabetic retinopathy grading from retinal images, with visual explanations, similar-case retrieval and a low-confidence flag.",
+      tags: ["TensorFlow", "EfficientNetB3", "Computer vision", "Gradio"],
+      image: "images/retinatrace.webp", imageAlt: "RetinaTrace web app with a retinal photo upload area, an analysis button and a notice that it is a research prototype",
+      live: "https://retinatrace-cv-coursework-cobsccomp24-2p.onrender.com/",
+      repo: "https://github.com/ShaznaSalman/ComputerVision_Coursework_COBSCCOMP24.2P-019",
+      video: "",
+      extra: [{ label: "Kaggle notebook", url: "https://www.kaggle.com/code/islamicspiritual/diabetic-retinopathy-kagglerun" }],
+      role: "Sole developer",
+      timeline: "2026 · Computer Vision coursework",
+      team: "Individual project",
+      tools: "Python, TensorFlow, EfficientNetB3, Gradio, Kaggle",
+      summary: "A coursework research prototype that grades diabetic retinopathy into the five ICDR stages, then explains the prediction and retrieves similar past cases. Not for clinical use.",
+      problem: "Diabetic retinopathy is the leading cause of preventable blindness among working-age adults. Treatment depends on the stage: early stages need monitoring, advanced stages need urgent specialist care.\n\nThe task was to build and honestly evaluate a five-class staging model on the APTOS 2019 dataset: 3,662 labelled images, where the largest class is about 9.4 times the size of the smallest.",
+      approach: "An EfficientNetB3 classifier, trained and evaluated in a Kaggle notebook. The executed run is published, so every reported number can be traced back to it.\n\nAround the classifier sit separate components: embedding-based similar-case retrieval, visual explanations, advisory text, and a threshold-based flag for low-confidence predictions. They are served together in a Gradio web app.",
+      challenge: "",
+      outcome: "",
+      reflection: ""
+    },
   ],
 };
