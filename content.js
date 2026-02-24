@@ -92,5 +92,27 @@ window.CONTENT = {
       outcome: "",
       reflection: ""
     },
+    {
+      slug: "pos-system",
+      category: "business",
+      featured: true,
+      name: "POS System",
+      oneLiner: "A point-of-sale system for retail and food businesses: barcode checkout, inventory, purchase orders, refunds, a live kitchen display and reports.",
+      tags: ["Next.js 15", "tRPC", "Drizzle ORM", "PostgreSQL", "NextAuth"],
+      image: "", imageAlt: "",
+      live: "",
+      repo: "",   // add the code link here when the repo is ready to share
+      video: "",
+      role: "Sole developer: design, front end, back end and database",
+      timeline: "2026",
+      team: "Solo",
+      tools: "Next.js 15, tRPC v11, Drizzle ORM, PostgreSQL (Neon), NextAuth, Tailwind",
+      summary: "A full point-of-sale system with role-based access: a barcode-ready checkout, inventory and suppliers, purchase orders, refunds, a kitchen display and Excel/PDF reporting.",
+      problem: "",
+      approach: "Built on Next.js 15 (App Router) with tRPC v11 and Drizzle ORM over serverless PostgreSQL.\n\nRefunds restore stock atomically inside a database transaction. Purchase orders move from Draft to Ordered to Received and add stock when received. USB barcode scanners search and add products by SKU.\n\nNextAuth with bcrypt-hashed passwords and route middleware separate Admin and Cashier access. The kitchen display colour-codes tickets by age (new, over 8 minutes, over 15 minutes) and refreshes every 10 seconds.",
+      challenge: "",
+      outcome: "",
+      reflection: ""
+    },
   ],
 };
