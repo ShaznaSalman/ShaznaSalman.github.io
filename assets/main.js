@@ -99,4 +99,10 @@
     vt.ready.catch(function () {}); // skipped when clicked again quickly
     vt.finished.then(done, done);
   });
+
+  // ---------- footer ----------
+  set("#site-footer", '<div class="wrap">' +
+    "<p>" + (has(C.footerLine) ? esc(C.footerLine) : slot("footer line in your voice")) +
+    (name ? " · © " + new Date().getFullYear() + " " + esc(name) : "") + "</p>" +
+    '<a class="to-top" href="#top">Back to top <span aria-hidden="true">↑</span></a></div>');
 })();
