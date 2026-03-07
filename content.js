@@ -114,5 +114,23 @@ window.CONTENT = {
       outcome: "",
       reflection: ""
     },
+    {
+      slug: "ada-degree-monitor",
+      category: "apps",
+      featured: false,
+      name: "ADA Degree Monitor",
+      oneLiner: "A study system for my Applied Data Analytics degree: 591 practice questions, 556 flashcards and a fresh exam paper every day.",
+      tags: ["JavaScript", "Spaced repetition", "Learning tools"],
+      image: "", imageAlt: "",
+      live: "",
+      repo: "https://github.com/ShaznaSalman/ADA-degree-monitor",
+      video: "",
+      role: "", timeline: "2026", team: "",
+      tools: "HTML, CSS, JavaScript (no build step)",
+      summary: "A GitHub-style study guide and progress monitor for Level I of the BSc in Applied Data Analytics at the University of Colombo. It runs from a single page, with no install.",
+      problem: "Level I has 15 subjects, each with its own exam date, lectures, past papers and grade rules. The monitor brings them into one place: what is due, where I am weak, and how ready I am for each exam.",
+      approach: "Every subject is a milestone due on its exam date, and each lecture, past paper and mock is an issue to close, like a GitHub project. A section only counts as complete when its files are ticked and its quiz is passed at 80% or more.\n\nDaily papers generate numeric questions from new numbers every day (68 question types), with ratings, leagues and streaks to keep the habit going. The 556 flashcards use spaced repetition.",
+      challenge: "", outcome: "", reflection: ""
+    },
   ],
 };
