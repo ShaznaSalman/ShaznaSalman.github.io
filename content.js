@@ -132,5 +132,21 @@ window.CONTENT = {
       approach: "Every subject is a milestone due on its exam date, and each lecture, past paper and mock is an issue to close, like a GitHub project. A section only counts as complete when its files are ticked and its quiz is passed at 80% or more.\n\nDaily papers generate numeric questions from new numbers every day (68 question types), with ratings, leagues and streaks to keep the habit going. The 556 flashcards use spaced repetition.",
       challenge: "", outcome: "", reflection: ""
     },
+    {
+      slug: "smarts-lms",
+      category: "business",
+      featured: false,
+      name: "SMARTS LMS",
+      oneLiner: "A learning management system for Pahamune Academic Institute with RFID attendance and machine-learning attendance prediction.",
+      tags: ["JavaScript", "RFID", "Machine learning"],
+      image: "", imageAlt: "",
+      live: "",
+      repo: "https://github.com/ShaznaSalman/SMARTS--RFID-Backend",
+      video: "",
+      role: "", timeline: "Jan – Apr 2025", team: "",
+      tools: "JavaScript (backend), RFID, machine learning",
+      summary: "A role-based learning management system built for Pahamune Academic Institute, with RFID attendance detection, ML-based attendance prediction and automated report generation.",
+      problem: "", approach: "", challenge: "", outcome: "", reflection: ""
+    }
   ],
 };
