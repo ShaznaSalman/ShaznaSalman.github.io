@@ -105,4 +105,43 @@
     "<p>" + (has(C.footerLine) ? esc(C.footerLine) : slot("footer line in your voice")) +
     (name ? " · © " + new Date().getFullYear() + " " + esc(name) : "") + "</p>" +
     '<a class="to-top" href="#top">Back to top <span aria-hidden="true">↑</span></a></div>');
+
+  // ---------- shared blocks ----------
+  function tags(list) {
+    list = (list || []).filter(has);
+    if (!list.length) return DRAFT ? '<ul class="tags"><li>' + slot("tech tags") + "</li></ul>" : "";
+    return '<ul class="tags">' + list.map(function (x) { return '<li class="tag">' + esc(x) + "</li>"; }).join("") + "</ul>";
+  }
+  function image(src, alt, label, w, h) {
+    if (has(src)) return '<img src="' + esc(src) + '" alt="' + esc(alt) + '" width="' + w + '" height="' + h + '" loading="lazy" decoding="async">';
+    return slot(label, "block");
+  }
+  function caseUrl(p) { return C.built ? "project-" + p.slug + ".html" : "project.html?p=" + encodeURIComponent(p.slug); }
+  // a case study is only linked publicly once it has something to read
+  function ready(p) { return DRAFT || [p.problem, p.approach, p.challenge, p.outcome, p.reflection].some(has); }
+
+  function contactBlock(custom) {
+    var c = custom || C.contact || {};
+    var l = [];
+    [["GitHub", links.github], ["LinkedIn", links.linkedin], ["Resume", links.resume]].forEach(function (x) {
+      if (has(x[1])) l.push("<li>" + ext(x[1], x[0] + ' <span aria-hidden="true">↗</span>') + "</li>");
+      else if (DRAFT) l.push("<li>" + slot(x[0] + " link") + "</li>");
+    });
+    return '<div class="contact-block reveal">' +
+      '<div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>~/open-channel.sh</span></div>' +
+      '<div class="term-body">' +
+      '<p class="label">03 <b>Contact</b></p>' +
+      '<h2 id="contact-title">' + t(c.heading, "Your contact heading", "ghost") + "</h2>" +
+      '<p class="muted">' + t(c.text, "one or two lines on what you'd like to hear about") + "</p>" +
+      '<p class="prompt" aria-hidden="true"><b>$</b> contact --email</p>' +
+      '<div class="email-row">' +
+        (has(links.email)
+          ? '<a class="contact-email" href="mailto:' + esc(links.email) + '">' + esc(links.email) + "</a>" +
+            '<button class="copy-btn" type="button" data-copy="' + esc(links.email) + '">Copy</button>'
+          : '<span class="contact-email">' + slot("you@email.com", "ghost") + "</span>") +
+      "</div>" +
+      '<ul class="contact-links">' + l.join("") + "</ul>" +
+      '<p class="visually-hidden" role="status" id="copy-status"></p>' +
+    "</div></div>";
+  }
 })();
