@@ -416,3 +416,20 @@ a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickn
 .cs-next .next-name { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-family: var(--font-display); font-size: var(--step-h1); font-weight: 700; text-transform: uppercase; line-height: 1; margin-top: var(--space-2); }
 .cs-next .next-name .arr { transition: transform .45s var(--ease); color: var(--accent); text-shadow: var(--glow); }
 .cs-next:hover .next-name .arr { transform: translateX(.6rem); }
+
+/* ---------- About page ---------- */
+.about-hero { padding: clamp(2rem, 5vw, 4.5rem) 0 var(--space-4); }
+.about-hero h1 { font-size: var(--step-mega); line-height: .92; margin: var(--space-2) 0 var(--space-4); }
+.about-hero h1 .hl { color: var(--accent); text-shadow: var(--glow); }
+.about-grid { display: grid; gap: var(--space-4); }
+.about-photo { position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-2); aspect-ratio: 4 / 5; border: 1px solid var(--line-strong); }
+.about-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgb(60 224 255 / .12)), repeating-linear-gradient(to bottom, rgb(0 0 0 / .1) 0 1px, transparent 1px 3px); pointer-events: none; }
+.about-photo img { width: 100%; height: 100%; object-fit: cover; }
+.about-photo .slot-block { height: 100%; }
+.about-body p { font-size: 1.12rem; line-height: 1.75; }
+.about-body p:first-child { font-family: var(--font-display); font-size: var(--step-lead); line-height: 1.4; font-weight: 500; }
+.facts { display: grid; gap: 1rem; margin: var(--space-5) 0 0; grid-template-columns: 1fr; }
+.facts > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.3rem; }
+.facts dt { font-family: var(--font-mono); font-size: var(--step-xs); text-transform: uppercase; letter-spacing: .12em; color: var(--accent-text); }
+.facts > div:nth-child(3) dt { color: var(--warm); }
+.facts dd { margin: .45rem 0 0; font-weight: 500; }
