@@ -382,3 +382,37 @@ a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickn
   transition: background-color .25s, color .25s, border-color .25s;
 }
 .contact-links a:hover { border-color: var(--accent); color: var(--accent-text); background: var(--accent-dim); }
+
+/* ---------- Case study ---------- */
+.progress { position: fixed; left: 0; top: 0; height: 2px; width: 100%; z-index: 95; background: var(--accent); box-shadow: var(--glow); transform-origin: 0 50%; transform: scaleX(0); }
+.cs-hero { padding: clamp(2rem, 5vw, 4.5rem) 0 var(--space-4); }
+.back { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; text-decoration: none; color: var(--muted); font-family: var(--font-mono); font-size: var(--step-small); text-transform: uppercase; letter-spacing: .08em; margin-bottom: var(--space-3); }
+.back:hover { color: var(--accent-text); }
+.cs-hero h1 { font-size: var(--step-mega); line-height: .92; margin: var(--space-2) 0 var(--space-3); }
+.cs-hero .summary { font-family: var(--font-display); font-size: var(--step-lead); line-height: 1.35; max-width: 36ch; margin-bottom: var(--space-4); }
+.cs-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0 0 var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.cs-meta > div { padding: 1rem 1.1rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; }
+.cs-meta dt { font-family: var(--font-mono); font-size: var(--step-xs); text-transform: uppercase; letter-spacing: .12em; color: var(--accent-text); }
+.cs-meta dd { margin: .35rem 0 0; font-weight: 500; }
+.cs-figure { position: relative; margin: 0 0 var(--space-5); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-2); aspect-ratio: 16 / 9; border: 1px solid var(--line-strong); }
+.cs-figure img { width: 100%; height: 100%; object-fit: cover; }
+.cs-figure .slot-block { height: 100%; }
+.cs-layout { display: grid; gap: var(--space-4); padding-bottom: var(--space-5); }
+.cs-toc { display: none; }
+.cs-toc ol { list-style: none; padding: 0; margin: .8rem 0 0; border-left: 1px solid var(--line); }
+.cs-toc a { display: block; padding: .45rem 0 .45rem 1rem; margin-left: -1px; border-left: 2px solid transparent; text-decoration: none; color: var(--muted); font-size: var(--step-small); transition: color .2s, border-color .2s; }
+.cs-toc a:hover, .cs-toc a.active { color: var(--accent-text); border-left-color: var(--accent); }
+.cs-section { margin-bottom: var(--space-5); }
+.cs-section .label { margin-bottom: .6rem; color: var(--accent-text); }
+.cs-section h2 { font-size: clamp(1.7rem, 2vw + 1rem, 2.4rem); margin-bottom: var(--space-3); }
+.cs-section p { white-space: pre-line; font-size: 1.1rem; line-height: 1.75; }
+.cs-next {
+  position: relative; display: block; text-decoration: none; color: inherit; overflow: hidden;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-lg); padding: clamp(2rem, 5vw, 3.5rem); margin-bottom: var(--space-4);
+  background-image: radial-gradient(40rem 20rem at 100% 100%, var(--accent-dim), transparent 70%);
+  transition: border-color .3s, box-shadow .3s;
+}
+.cs-next:hover { border-color: var(--accent); box-shadow: 0 0 40px -12px rgb(60 224 255 / .5); }
+.cs-next .next-name { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-family: var(--font-display); font-size: var(--step-h1); font-weight: 700; text-transform: uppercase; line-height: 1; margin-top: var(--space-2); }
+.cs-next .next-name .arr { transition: transform .45s var(--ease); color: var(--accent); text-shadow: var(--glow); }
+.cs-next:hover .next-name .arr { transform: translateX(.6rem); }
