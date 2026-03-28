@@ -144,4 +144,48 @@
       '<p class="visually-hidden" role="status" id="copy-status"></p>' +
     "</div></div>";
   }
+
+  // ---------- categories ----------
+  function grouped() {
+    var all = projects.map(function (p) {
+      return { category: p.category, name: p.name, year: p.timeline, desc: p.oneLiner, tech: (p.tags || []).slice(0, 3).join(" · "), live: p.live, repo: p.repo, cs: ready(p) ? caseUrl(p) : "" };
+    }).concat(C.archive || []);
+    var cats = C.categories || [];
+    var known = cats.map(function (c) { return c.id; });
+    // a project with a missing or misspelled category still shows up
+    return cats.concat([{ id: "other", name: "Other" }]).map(function (c) {
+      return { id: c.id, name: c.name, items: all.filter(function (m) { return (known.indexOf(m.category) === -1 ? "other" : m.category) === c.id; }) };
+    }).filter(function (g) { return g.items.length; });
+  }
+  function categoryLinks(groups, base) {
+    return '<ul class="cats">' + groups.map(function (g) {
+      return '<li><a href="' + base + "#" + esc(g.id) + '"><span>' + esc(g.name) + '</span><b>' + g.items.length + '<span class="visually-hidden"> project' + (g.items.length === 1 ? "" : "s") + "</span></b></a></li>";
+    }).join("") + "</ul>";
+  }
+  function projectRow(m) {
+    var acts = [], who = '<span class="visually-hidden"> for ' + esc(m.name) + "</span>";
+    if (m.cs) acts.push('<a href="' + m.cs + '">Case study' + who + "</a>");
+    if (has(m.live)) acts.push(ext(m.live, "Live" + who + " " + ARROW));
+    if (has(m.repo)) acts.push(ext(m.repo, "Code" + who + " " + ARROW));
+    var year = String(m.year || "").match(/\d{4}/);
+    return '<li><span class="more-year">' + (year ? year[0] : "") + "</span>" +
+      '<div class="more-main"><h3>' + esc(m.name) + "</h3><p>" + esc(m.desc) + "</p></div>" +
+      '<span class="more-tech">' + esc(m.tech || "") + "</span>" +
+      '<span class="more-links">' + acts.join("") + "</span></li>";
+  }
+  function renderProjects() {
+    document.title = "All projects" + (name ? " — " + name : "");
+    var groups = grouped();
+    set("#all-projects", '<div class="wrap">' +
+      '<a class="back" href="index.html#work"><span aria-hidden="true">←</span> Selected work</a>' +
+      "<h1>All projects</h1>" + '<nav aria-label="Project categories">' + categoryLinks(groups, "") + "</nav>" +
+      groups.map(function (g) {
+        return '<section class="cat" id="' + esc(g.id) + '" aria-labelledby="' + esc(g.id) + '-h"><h2 id="' + esc(g.id) + '-h">' + esc(g.name) + "</h2>" +
+          '<ul class="more-list">' + g.items.map(projectRow).join("") + "</ul></section>";
+      }).join("") + "</div>");
+    set("#contact", '<div class="wrap">' + contactBlock() + "</div>");
+    // the sections are created by script, so jump to the linked one ourselves
+    var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView();
+  }
 })();
