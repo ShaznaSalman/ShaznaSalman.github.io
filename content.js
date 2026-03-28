@@ -149,4 +149,23 @@ window.CONTENT = {
       problem: "", approach: "", challenge: "", outcome: "", reflection: ""
     }
   ],
+
+  // ---------- Smaller projects: listed on the "All projects" page ----------
+  archive: [
+    { category: "data", name: "Sign language detector", year: "2023", desc: "CNN that recognises American Sign Language gestures.", tech: "Python · deep learning", live: "", repo: "https://github.com/ShaznaSalman/Sign-Language-detector" },
+    { category: "business", name: "Islamic investment app", year: "2026", desc: "Manages Shariah-compliant investments, with owner and recipient dashboards, repayment tracking and PDF/Excel exports.", tech: "TypeScript · Prisma", live: "", repo: "https://github.com/ShaznaSalman/islamic_investment_app" },
+    { category: "business", name: "Medical lab system", year: "2024", desc: "Lab management system built in a team. I worked on login, signup, admin features and testing.", tech: "React · Node.js · Firebase", live: "", repo: "" },
+    { category: "apps", name: "Lumine", year: "2026", desc: "Personal wellness app with study, money, workout and journal trackers.", tech: "React · Firebase", live: "", repo: "https://github.com/ShaznaSalman/Lumine" },
+    { category: "apps", name: "Square color game", year: "2026", desc: "iOS game with colour-matching and memory modes.", tech: "Swift · SwiftUI", live: "", repo: "https://github.com/ShaznaSalman/Square_color_game" },
+    { category: "apps", name: "Stellar Sync", year: "2024", desc: "Secure chat app with end-to-end encryption and real-time notifications.", tech: "Spring Boot · MongoDB", live: "", repo: "https://github.com/ShaznaSalman/Chat-App--Stellar-Sync" },
+    { category: "apps", name: "Music player", year: "2024", desc: "Desktop music player written in Python.", tech: "Python · Tkinter", live: "", repo: "https://github.com/ShaznaSalman/Music-Player" },
+    { category: "web", name: "Zenithward", year: "2026", desc: "Astronomy and astrophotography site with a gallery, learning paths and interactive tools.", tech: "Astro", live: "", repo: "https://github.com/ShaznaSalman/Zenithward" },
+    { category: "web", name: "Cottage website", year: "2024", desc: "Site for three cottages with amenities, locations and a 360° virtual tour.", tech: "JavaScript · HTML · CSS", live: "https://shaznasalman.github.io/Cottage-Site/", repo: "https://github.com/ShaznaSalman/Cottage-Site" },
+    { category: "web", name: "WPL Hardware", year: "2023", desc: "Store website with an interactive cart, animations and WhatsApp ordering.", tech: "PHP", live: "", repo: "https://github.com/ShaznaSalman/WPL-WEB-PROJECT---PHP" },
+    { category: "algorithms", name: "Route optimizer", year: "2026", desc: "Compares Dijkstra, A* and Bellman-Ford, each written from scratch, on networks of up to 200 points.", tech: "TypeScript · React · MySQL", live: "", repo: "https://github.com/ShaznaSalman/PDSA_task1_26.1" },
+    { category: "algorithms", name: "Resource allocator", year: "2026", desc: "Solves the knapsack problem three ways: dynamic programming, greedy and genetic algorithms.", tech: "TypeScript · React · MySQL", live: "", repo: "https://github.com/ShaznaSalman/PDSA_task2_26.1" },
+    { category: "algorithms", name: "Recipe portal API", year: "2024", desc: "Back end for recipes, categories, comments, ratings and users.", tech: "Java · Spring", live: "", repo: "https://github.com/ShaznaSalman/Recipe-Portal-API" },
+    { category: "hardware", name: "EcoSort", year: "2024", desc: "IoT bin that separates wet and dry waste and alerts users by email and app when full.", tech: "IoT · real-time database", live: "", repo: "" },
+    { category: "hardware", name: "DeliBot", year: "2024", desc: "Indoor food-delivery robot with image-recognition navigation, controlled from a web app over Wi-Fi.", tech: "Arduino · C++", live: "", repo: "" }
+  ],
 };
