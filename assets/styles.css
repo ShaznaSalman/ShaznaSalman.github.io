@@ -433,3 +433,10 @@ a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickn
 .facts dt { font-family: var(--font-mono); font-size: var(--step-xs); text-transform: uppercase; letter-spacing: .12em; color: var(--accent-text); }
 .facts > div:nth-child(3) dt { color: var(--warm); }
 .facts dd { margin: .45rem 0 0; font-weight: 500; }
+
+/* ---------- 404: signal lost ---------- */
+.nf { min-height: 72vh; display: grid; align-content: center; padding: var(--space-5) 0; }
+.nf .label { color: var(--warm); margin-bottom: var(--space-2); }
+.nf .big { position: relative; font-family: var(--font-display); font-size: clamp(7rem, 26vw, 19rem); line-height: .85; font-weight: 700; margin: 0 0 var(--space-3); color: var(--accent); text-shadow: var(--glow); animation: flicker 4s infinite; }
+@keyframes flicker { 0%, 19%, 22%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: .35; } }
+.nf h1 { font-size: var(--step-h2); margin-bottom: var(--space-2); }
