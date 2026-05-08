@@ -168,4 +168,14 @@ window.CONTENT = {
     { category: "hardware", name: "EcoSort", year: "2024", desc: "IoT bin that separates wet and dry waste and alerts users by email and app when full.", tech: "IoT · real-time database", live: "", repo: "" },
     { category: "hardware", name: "DeliBot", year: "2024", desc: "Indoor food-delivery robot with image-recognition navigation, controlled from a web app over Wi-Fi.", tech: "Arduino · C++", live: "", repo: "" }
   ],
+
+  // ---------- Skills: max 8, each with where you used it ----------
+  skills: [
+    { name: "TypeScript & Next.js", context: "POS system on Next.js 15, tRPC and Drizzle" },
+    { name: "React & Node.js", context: "Full-stack work at Unicat and MountainOrg; medical lab system" },
+    { name: "Java & Spring Boot", context: "Stellar Sync chat app; microservices at MountainOrg" },
+    { name: "Python & ML", context: "Survival-analysis research; EfficientNetB3 retinopathy model" },
+    { name: "SQL & NoSQL", context: "PostgreSQL, MySQL, SQLite, MongoDB, Firebase across projects" },
+    { name: "Team leadership", context: "Led the dev team at MountainOrg: planning, code reviews, testing" }
+  ],
 };
