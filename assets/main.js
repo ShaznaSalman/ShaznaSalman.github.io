@@ -188,4 +188,140 @@
     var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (target) target.scrollIntoView();
   }
+
+  // ---------- home ----------
+  function renderHome() {
+    document.title = name ? name + (has(site.role) ? " — " + site.role : "") : "Portfolio";
+
+    var nameParts = name ? name.split(/\s+/) : [];
+    var line1 = nameParts.length ? esc(nameParts[0]) : slot("Your", "ghost");
+    var line2 = nameParts.length > 1 ? esc(nameParts.slice(1).join(" ")) : nameParts.length ? "" : slot("Name", "ghost");
+
+    // readout bar: the 10-second facts, styled like an instrument panel
+    var focus = (C.skills || []).map(function (s) { return s.name; }).filter(has).slice(0, 3).join(" · ");
+    var cells = [
+      ["Role", site.role, "role you're targeting"],
+      ["Focus", focus, "top 3 skills (from your skills list)"],
+      ["Based in", site.location, "location"],
+      ["Status", site.availability, "availability", true]
+    ];
+    var readout = cells.filter(function (c) { return has(c[1]) || DRAFT; }).map(function (c) {
+      return "<div><dt>" + c[0] + "</dt><dd>" + (c[3] && has(c[1]) ? '<span class="pulse" aria-hidden="true"></span>' : "") + t(c[1], c[2]) + "</dd></div>";
+    });
+    if (has(site.timezone)) readout.push('<div><dt>Local time</dt><dd id="local-time"></dd></div>');
+
+    set("#hero", '<canvas class="machine" aria-hidden="true"></canvas><div class="wrap">' +
+      '<p class="label hero-kicker"><span aria-hidden="true"></span>Portfolio · ' + new Date().getFullYear() + "</p>" +
+      '<h1 class="hero-name"><span class="line"><span>' + line1 + "</span></span>" +
+        (line2 ? '<span class="line"><span' + (nameParts.length > 1 ? ' class="grad"' : "") + ">" + line2 + "</span></span>" : "") + "</h1>" +
+      '<div class="hero-grid">' +
+        '<div class="hero-panel hud">' +
+          '<p class="positioning">' + t(site.positioning, "positioning line — what you do and for whom (≤12 words)") + "</p>" +
+          '<p class="sub">' + t(site.subheadline, "one concrete proof point (≤25 words)") + "</p>" +
+          '<div class="actions"><a class="btn btn-primary" href="#work">View selected work <span class="arrow" aria-hidden="true">↓</span></a>' +
+          '<a class="btn" href="#contact">Get in touch</a></div>' +
+        "</div>" +
+      "</div>" +
+      '<dl class="readout">' + readout.join("") + "</dl>" +
+      "</div>");
+
+    var featured = projects.filter(function (p) { return p.featured; }).slice(0, 3);
+    if (!featured.length) featured = projects.slice(0, 3);
+    set("#work-count", pad(featured.length) + " selected projects");
+    set("#work-list", featured.map(function (p, i) {
+      var live = has(p.live) ? ext(p.live, "Live demo " + ARROW, "btn btn-sm btn-primary") : slot("live URL");
+      var code = has(p.repo) ? ext(p.repo, "Code " + ARROW, "btn btn-sm") : slot("repo URL");
+      return '<li class="project reveal" data-index="' + i + '">' +
+        '<a class="project-link" href="' + caseUrl(p) + '">' +
+          '<span class="project-num">' + pad(i + 1) + " / " + pad(featured.length) + "</span>" +
+          '<h3 class="project-title">' + t(p.name, "Project name", "ghost") + "</h3>" +
+          '<p class="project-desc">' + t(p.oneLiner, "~20-word description of the project") + "</p>" +
+          '<span class="project-arrow" aria-hidden="true">→</span>' +
+          (has(p.image) || DRAFT ? '<span class="project-thumb" aria-hidden="true">' + image(p.image, "", "screenshot 1600×1000", 1600, 1000) + "</span>" : "") +
+        "</a>" +
+        '<div class="project-foot">' + tags(p.tags) + '<div class="actions">' + live + code + "</div></div>" +
+      "</li>";
+    }).join(""));
+    hoverPreview(featured);
+
+    // everything else lives on the "All projects" page, one tile per category
+    var groups = grouped();
+    if (groups.length) {
+      $("#work-list").insertAdjacentHTML("afterend",
+        '<div class="more reveal"><div class="more-head"><h3 class="more-title">Browse by category</h3>' +
+        '<a class="btn btn-sm" href="projects.html">All projects <span class="arrow" aria-hidden="true">→</span></a></div>' +
+        categoryLinks(groups, "projects.html") + "</div>");
+    }
+
+    var a = C.about || {};
+    var skills = (C.skills || []).filter(function (s) { return has(s.name) || DRAFT; });
+    var n = C.now || {};
+    var nowItems = (n.items || []).filter(function (x) { return has(x) || DRAFT; });
+    set("#about-teaser", '<div class="wrap">' +
+      '<div class="section-head"><div><p class="label">02 <b>About</b></p><h2 id="about-title">The person behind the work</h2></div></div>' +
+      '<div class="bento">' +
+        '<article class="card card-intro hud reveal">' +
+          '<p class="label">Hello</p>' +
+          '<p class="big">' + t(a.intro, "2–3 sentence intro in first person. Who you are, what you care about, what you're after next.") + "</p>" +
+          '<p class="more"><a class="btn btn-sm" href="about.html">More about me <span class="arrow" aria-hidden="true">→</span></a></p>' +
+        "</article>" +
+        '<article class="card card-skills reveal">' +
+          '<p class="label">Toolkit</p>' +
+          '<ul class="skills">' + skills.map(function (s) {
+            return "<li><strong>" + t(s.name, "skill") + "</strong><span>" + t(s.context, "where you've actually used it") + "</span></li>";
+          }).join("") + "</ul>" +
+        "</article>" +
+        ((nowItems.length) ? '<article class="card card-now reveal">' +
+          '<p class="label">Currently learning · ' + (has(n.updated) ? esc(n.updated) : "updated monthly") + "</p>" +
+          '<ul class="now-list">' + nowItems.map(function (x) { return "<li>" + t(x, "what you're doing or learning this month") + "</li>"; }).join("") + "</ul>" +
+        "</article>" : "") +
+        ((has(site.location) || DRAFT) ? '<article class="card card-loc hud reveal">' +
+          '<p class="label">Based in</p>' +
+          '<p class="big-stat">' + t(site.location ? site.location.split(/[·,]/)[0] : "", "your city") + "</p>" +
+        "</article>" : "") +
+      "</div></div>");
+    localTime();
+
+    set("#contact", '<div class="wrap">' + contactBlock() + "</div>");
+  }
+
+  // signature interaction: project screenshot follows the cursor on desktop
+  function hoverPreview(list) {
+    if (!finePointer || reduce) return;
+    var box = document.createElement("div");
+    box.className = "cursor-preview";
+    box.setAttribute("aria-hidden", "true");
+    document.body.appendChild(box);
+    var x = 0, y = 0, cx = 0, cy = 0, raf = null;
+    function loop() {
+      cx += (x - cx) * 0.16; cy += (y - cy) * 0.16;
+      box.style.left = cx + "px"; box.style.top = cy + "px";
+      raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.5 ? requestAnimationFrame(loop) : null;
+    }
+    document.querySelectorAll(".project").forEach(function (row) {
+      var p = list[+row.getAttribute("data-index")];
+      if (!has(p.image) && !DRAFT) return;
+      row.addEventListener("mouseenter", function (e) {
+        box.innerHTML = has(p.image) ? '<img src="' + esc(p.image) + '" alt="">' : slot((p.name || "project") + " screenshot", "block");
+        cx = x = e.clientX; cy = y = e.clientY;
+        box.classList.add("on");
+      });
+      row.addEventListener("mousemove", function (e) {
+        x = e.clientX + 200; y = e.clientY;
+        if (!raf) raf = requestAnimationFrame(loop);
+      });
+      row.addEventListener("mouseleave", function () { box.classList.remove("on"); });
+    });
+  }
+
+  function localTime() {
+    var el = $("#local-time");
+    if (!el) return;
+    function tick() {
+      try {
+        el.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", timeZone: site.timezone });
+      } catch (e) { el.textContent = ""; }
+    }
+    tick(); setInterval(tick, 30000);
+  }
 })();
