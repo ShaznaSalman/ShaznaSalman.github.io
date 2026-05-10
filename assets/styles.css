@@ -447,3 +447,47 @@ a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickn
 .site-footer p { margin: 0; }
 .to-top { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; color: var(--text); }
 .to-top:hover { color: var(--accent-text); }
+
+/* ---------- Scroll reveal ---------- */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* ---------- Breakpoints: 640 / 1024 / 1440 ---------- */
+@media (min-width: 640px) {
+  .logo-name { display: inline; }
+  .nav-hide-sm { display: list-item; }
+  .cs-meta { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-intro { grid-column: span 2; }
+}
+@media (min-width: 1024px) {
+  .hero-grid { grid-template-columns: .8fr 1.2fr; gap: var(--space-5); }
+  .section-head { grid-template-columns: 1fr auto; align-items: end; }
+  .project-link { grid-template-columns: 7rem minmax(0, 1.1fr) minmax(0, 1fr) 2.75rem; gap: var(--space-3); align-items: center; padding: var(--space-4) 0 var(--space-3); }
+  .project-title { padding-right: 0; }
+  .project-arrow { position: static; }
+  .project-thumb { display: none; }
+  .project-foot { padding-left: calc(7rem + var(--space-3)); }
+  .bento { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .card-intro { grid-column: span 7; grid-row: span 2; }
+  .card-skills { grid-column: span 5; grid-row: span 2; }
+  .card-now { grid-column: span 7; }
+  .card-loc { grid-column: span 5; }
+  .cs-layout { grid-template-columns: 13rem minmax(0, 1fr); gap: var(--space-6); }
+  .cs-toc { display: block; position: sticky; top: 6.5rem; align-self: start; }
+  .about-grid { grid-template-columns: 1.5fr 1fr; gap: var(--space-6); align-items: start; }
+  .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1023px) { .cursor-preview { display: none; } }
+@media (min-width: 1440px) { :root { --max: 84rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .reveal { opacity: 1; transform: none; }
+  .boot .typed { width: auto; }
+  .marquee-track { flex-wrap: wrap; width: auto; }
+  .marquee-track > ul + ul { display: none; }
+  .cursor-preview { display: none; }
+}
