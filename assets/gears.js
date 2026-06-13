@@ -149,4 +149,203 @@
     });
     scribble(rect);
   }
+
+  // ---------- handwritten maths ----------
+  var HAND = '"Mynerve", "Segoe Print", "Bradley Hand", cursive';
+  // lays out a formula from pieces: "text", {sup}, {sub} or {over, under}; returns its width (in ems)
+  function formula(c, parts, x, y, paint) {
+    function put(str, px, py, size) {
+      c.font = size * 10 + "px " + HAND;       // measured at 10x, then scaled down, so widths stay exact
+      var w = c.measureText(str).width / 10;
+      if (paint) { c.save(); c.translate(px, py); c.scale(0.1, 0.1); c.fillText(str, 0, 0); c.restore(); }
+      return w;
+    }
+    function width(str, size) { c.font = size * 10 + "px " + HAND; return c.measureText(str).width / 10; }
+    var x0 = x;
+    parts.forEach(function (p) {
+      if (typeof p === "string") x += put(p, x, y, 1);
+      else if (p.sup) x += put(p.sup, x, y - 0.42, 0.62) + 0.06;
+      else if (p.sub) x += put(p.sub, x, y + 0.22, 0.62) + 0.06;
+      else {
+        var a = width(p.over, 0.85), b = width(p.under, 0.85), w = Math.max(a, b) + 0.2;
+        put(p.over, x + (w - a) / 2, y - 0.52, 0.85);
+        put(p.under, x + (w - b) / 2, y + 0.62, 0.85);
+        if (paint) { c.beginPath(); c.moveTo(x, y - 0.26); c.quadraticCurveTo(x + w / 2, y - 0.34, x + w, y - 0.28); c.stroke(); }
+        x += w + 0.1;
+      }
+    });
+    return x - x0;
+  }
+  function line(c, pts) { c.beginPath(); pts.forEach(function (p, i) { c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.stroke(); }
+  function axes(c, w, h) {
+    line(c, [[0.3, 0.2], [0.36, h - 0.5], [w, h - 0.56]]);
+    line(c, [[0.1, 0.5], [0.3, 0.2], [0.52, 0.48]]);
+    line(c, [[w - 0.28, h - 0.78], [w, h - 0.56], [w - 0.26, h - 0.32]]);
+  }
+  function eq(parts, at, color, tilt, size) { return { parts: parts, h: 2.4, at: at, color: color, tilt: tilt, size: size || 1 }; }
+  // at = preferred spot (fraction of the hero); the nearest free space is used
+  var NOTES = [
+    { w: 7.6, h: 4.6, at: [0.5, 0.2], color: "aqua", tilt: -0.03, size: 1, draw: function (c) { // survival curve
+      axes(c, 7.4, 4.6);
+      line(c, [[0.4, 0.8], [1.3, 0.82], [1.32, 1.4], [2.3, 1.42], [2.33, 2.2], [3.3, 2.2], [3.34, 2.85], [4.6, 2.88], [4.62, 3.3], [6.6, 3.34]]);
+      formula(c, ["S(t)"], 2.7, 1.3, true); formula(c, ["t"], 6.9, 3.55, true);
+    } },
+    eq(["S(t) = Π(1 − ", { over: "d", under: "n" }, ")"], [0.52, 0.42], "aqua", -0.03),
+    eq([{ over: "ω₁", under: "ω₂" }, " = ", { over: "N₂", under: "N₁" }], [0.68, 0.1], "warm", 0.04, 1.05), // gear ratio
+    { w: 7, h: 4, at: [0.42, 0.72], color: "blue", tilt: 0.02, size: 1, draw: function (c) { // bell curve
+      line(c, [[0.1, 3.1], [6.9, 3.04]]);
+      c.beginPath(); c.moveTo(0.2, 2.95); c.bezierCurveTo(2.3, 2.9, 2.3, 0.3, 3.5, 0.3); c.bezierCurveTo(4.7, 0.3, 4.7, 2.9, 6.8, 2.92); c.stroke();
+      c.setLineDash([0.2, 0.2]); line(c, [[3.5, 0.4], [3.5, 3.05]]); c.setLineDash([]);
+      formula(c, ["μ"], 3.25, 3.9, true);
+    } },
+    eq(["a", { sup: "2" }, " + b", { sup: "2" }, " = c", { sup: "2" }], [0.6, 0.3], "green", 0.03),
+    { w: 4.8, h: 3.9, at: [0.6, 0.12], color: "green", tilt: -0.02, size: 1, draw: function (c) { // right triangle
+      line(c, [[0.8, 0.3], [0.84, 2.9], [4.2, 2.86], [0.78, 0.28]]);
+      line(c, [[0.84, 2.5], [1.24, 2.5], [1.25, 2.88]]);
+      formula(c, ["a"], 0.1, 1.9, true); formula(c, ["b"], 2.2, 3.75, true); formula(c, ["c"], 2.6, 1.4, true);
+    } },
+    eq(["σ", { sup: "2" }, " = ", { over: "Σ(x − μ)²", under: "n" }], [0.46, 0.84], "blue", -0.02),
+    eq(["e", { sup: "iπ" }, " + 1 = 0"], [0.92, 0.08], "aqua", -0.05)
+  ];
+
+  function scribble(rect) {
+    notes = [];
+    ink.width = canvas.width; ink.height = canvas.height;
+    if (W < 900) return; // no spare room on small screens
+    var em = Math.max(15, Math.min(25, W / 76)), pad = em * 0.7, boxes = [];
+    function block(l, t, r, b) { boxes.push([l - pad, t - pad, r + pad, b + pad]); }
+    var hero = canvas.parentNode;
+    hero.querySelectorAll(".hero-panel, .readout").forEach(function (el) {
+      var r = el.getBoundingClientRect(); block(r.left - rect.left, r.top - rect.top, r.right - rect.left, r.bottom - rect.top);
+    });
+    // text lines: block only as wide as the words themselves
+    hero.querySelectorAll(".hero-kicker, .hero-name .line").forEach(function (el) {
+      var r = el.getBoundingClientRect(), range = document.createRange(), node = el;
+      while (node.lastChild) node = node.lastChild;
+      range.selectNodeContents(node);
+      block(r.left - rect.left, r.top - rect.top, range.getBoundingClientRect().right - rect.left, r.bottom - rect.top);
+    });
+    traces.forEach(function (tr) {
+      for (var i = 1; i < tr.pts.length; i++) {
+        var a = tr.pts[i - 1], b = tr.pts[i], k = 0.45;
+        boxes.push([Math.min(a[0], b[0]) - pad * k, Math.min(a[1], b[1]) - pad * k, Math.max(a[0], b[0]) + pad * k, Math.max(a[1], b[1]) + pad * k]);
+      }
+    });
+    var discs = gears.map(function (g) { return [g.x, g.y, g.ro + pad]; }).concat([[dial.x, dial.y, dial.r + M * 2.8 + pad * 0.6]]);
+    function free(x, y, w, h) {
+      if (x < W * 0.36 || y < pad || x + w > W - pad || y + h > H - pad) return false;
+      return !boxes.some(function (b) { return x < b[2] && x + w > b[0] && y < b[3] && y + h > b[1]; }) &&
+        !discs.some(function (d) { return Math.hypot(d[0] - Math.max(x, Math.min(d[0], x + w)), d[1] - Math.max(y, Math.min(d[1], y + h))) < d[2]; });
+    }
+    NOTES.forEach(function (n) {
+      var u = em * n.size, w = (n.w || formula(ictx, n.parts, 0, 0, false) + 0.3) * u, h = n.h * u;
+      var best = null, bd = W * 0.22, step = em * 0.6;
+      for (var y = 0; y < H - h; y += step) for (var x = W * 0.36; x < W - w; x += step) {
+        var d = Math.hypot(x + w / 2 - n.at[0] * W, y + h / 2 - n.at[1] * H);
+        if (d < bd && free(x, y, w, h)) { bd = d; best = [x, y]; }
+      }
+      if (!best) return;
+      boxes.push([best[0] - em, best[1] - em, best[0] + w + em, best[1] + h + em]);
+      ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ictx.translate(best[0] + w / 2, best[1] + h / 2); ictx.rotate(n.tilt); ictx.translate(-w / 2, -h / 2); ictx.scale(u, u);
+      ictx.strokeStyle = ictx.fillStyle = P[n.color]; ictx.globalAlpha = P.light ? 0.75 : 0.6;
+      ictx.lineWidth = 1.5 / u; ictx.lineCap = ictx.lineJoin = "round";
+      if (n.draw) n.draw(ictx); else formula(ictx, n.parts, 0.1, 1.4, true);
+      var m = em * 0.45;
+      notes.push([best[0] - m, best[1] - m, w + 2 * m, h + 2 * m]);
+    });
+  }
+
+  function polyLen(pts) { var L = 0; for (var i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; }
+  function pointAt(pts, d) {
+    for (var i = 1; i < pts.length; i++) {
+      var sl = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      if (d <= sl) { var f = d / sl; return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f]; }
+      d -= sl;
+    }
+    return pts[pts.length - 1];
+  }
+
+  function frame(now) {
+    if (t0 === null) t0 = now || 0;
+    var t = reduce ? 0 : ((now || 0) - t0) / 1000;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(bg, 0, 0, W, H);
+
+    // maths notes: each is written in from left to right, one after another
+    notes.forEach(function (n, i) {
+      var k = reduce ? 1 : Math.max(0, Math.min(1, (t - 0.8 - i * 0.45) / 1.1)), w = n[2] * k;
+      if (w > 0.5) ctx.drawImage(ink, n[0] * dpr, n[1] * dpr, w * dpr, n[3] * dpr, n[0], n[1], w, n[3]);
+    });
+
+    // angles: main turns slowly; each child follows the meshing rule
+    gears[0].angle = 0.12 * t;
+    for (var i = 1; i < gears.length; i++) {
+      var g = gears[i], p = g.parent;
+      g.angle = -(p.n / g.n) * (p.angle - g.theta) + g.theta + Math.PI + Math.PI / g.n;
+    }
+
+    // dial: ticks + sweeping arc
+    var d = dial;
+    ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(-0.05 * t);
+    ctx.strokeStyle = P.aqua; ctx.globalAlpha = 0.28; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, d.r, 0, TAU); ctx.stroke();
+    ctx.beginPath();
+    for (var k = 0; k < 120; k++) {
+      var ta = k * TAU / 120, long = k % 10 === 0;
+      ctx.moveTo(Math.cos(ta) * d.r, Math.sin(ta) * d.r);
+      ctx.lineTo(Math.cos(ta) * (d.r + (long ? M * 1.6 : M * 0.7)), Math.sin(ta) * (d.r + (long ? M * 1.6 : M * 0.7)));
+    }
+    ctx.stroke();
+    ctx.restore();
+    ctx.save(); ctx.translate(d.x, d.y);
+    var sweep = 0.4 * t;
+    ctx.strokeStyle = P.green; ctx.lineWidth = 2; ctx.globalAlpha = 0.6;
+    ctx.beginPath(); ctx.arc(0, 0, d.r + M * 2.6, sweep, sweep + 0.7); ctx.stroke();
+    ctx.restore();
+
+    // gears
+    for (i = 0; i < gears.length; i++) {
+      var gg = gears[i];
+      ctx.save(); ctx.translate(gg.x, gg.y); ctx.rotate(gg.angle || 0);
+      ctx.globalAlpha = 1; ctx.fillStyle = P.fill; ctx.fill(gg.outline);
+      ctx.globalAlpha = P.alpha; ctx.strokeStyle = gg.color; ctx.lineWidth = i === 0 ? 1.5 : 1.2;
+      ctx.stroke(gg.outline);
+      ctx.globalAlpha = P.alpha * 0.6; ctx.lineWidth = 1;
+      ctx.stroke(gg.detail);
+      ctx.restore();
+    }
+    // centre bolt glow on the main shaft
+    ctx.globalAlpha = 0.9; ctx.fillStyle = P.warm;
+    ctx.beginPath(); ctx.arc(gears[0].x, gears[0].y, M * 0.6, 0, TAU); ctx.fill();
+
+    // signal pulses on the traces
+    for (i = 0; i < traces.length; i++) {
+      var tr = traces[i], pos = ((t * 0.12 + tr.off) % 1) * tr.len, pt = pointAt(tr.pts, pos);
+      ctx.globalAlpha = 0.9; ctx.fillStyle = tr.c;
+      ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.2, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.25;
+      ctx.beginPath(); ctx.arc(pt[0], pt[1], 6, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    raf = (!reduce && visible && !document.hidden) ? requestAnimationFrame(frame) : null;
+  }
+
+  function start() { if (!raf) raf = requestAnimationFrame(frame); }
+  function redraw() { palette(); build(); if (raf) { cancelAnimationFrame(raf); raf = null; } start(); }
+
+  redraw();
+  // positions depend on the real fonts, so lay out again once they arrive
+  if (document.fonts && document.fonts.load) {
+    Promise.all([document.fonts.load('20px "Mynerve"', "aS1"), document.fonts.load('20px "Mynerve"', "ωΣ"), document.fonts.ready]).then(redraw, function () {});
+  }
+  var rt;
+  window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(redraw, 150); });
+  document.addEventListener("themechange", redraw);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) start(); });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) start(); }).observe(canvas);
+  }
 })();
