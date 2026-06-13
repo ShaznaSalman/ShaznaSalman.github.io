@@ -178,4 +178,20 @@ window.CONTENT = {
     { name: "SQL & NoSQL", context: "PostgreSQL, MySQL, SQLite, MongoDB, Firebase across projects" },
     { name: "Team leadership", context: "Led the dev team at MountainOrg: planning, code reviews, testing" }
   ],
+
+  // ---------- Deep lane: the human layer ----------
+  about: {
+    intro: "I'm a software engineer from Kurunegala, Sri Lanka. I've led a development team, taught programming labs, and I'm now reading for two degrees at once: Computing and Applied Data Analytics.",
+    paragraphs: [
+      "I'm a software engineer from Kurunegala, Sri Lanka. I build full-stack software and machine-learning models.",
+      "I started in support at Ascension Holdings, testing products and writing up the bugs users hit. Then came a full-stack internship at Unicat Solutions, and from October 2024 I was a software engineer and team lead at MountainOrg, building front- and back-end features on a microservices architecture and running code reviews. In 2025 I also taught hands-on programming labs at NIBM.",
+      "Right now I'm reading for a BSc (Hons) in Computing with Coventry University and a BSc in Applied Data Analytics at the University of Colombo. My final-year research looks at how long IT graduates in Sri Lanka take to find their first job, and why."
+    ],
+    from: "Kurunegala, Sri Lanka",
+    caresAbout: "",
+    learning: "Applied data analytics and survival analysis",
+    detail: "Gold medalist, Diploma in Software Engineering (NIBM)",
+    photo: "",
+    photoAlt: ""
+  },
 };
