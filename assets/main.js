@@ -324,4 +324,77 @@
     }
     tick(); setInterval(tick, 30000);
   }
+
+  // ---------- case study ----------
+  function renderProject() {
+    var slug = document.body.getAttribute("data-slug") || new URLSearchParams(location.search).get("p");
+    var idx = -1;
+    projects.forEach(function (p, i) { if (p.slug === slug) idx = i; });
+    if (idx === -1) { location.replace("404.html"); return; }
+    var p = projects[idx];
+    document.title = (has(p.name) ? p.name : "Case study") + (name ? " — " + name : "");
+
+    var meta = [["Role", p.role, "your role"], ["Timeline", p.timeline, "timeline"], ["Team", p.team, "team size"], ["Tools", p.tools, "tools"]];
+    var top = [];
+    if (has(p.live)) top.push(ext(p.live, "Live demo " + ARROW, "btn btn-primary")); else if (DRAFT) top.push(slot("live URL"));
+    if (has(p.repo)) top.push(ext(p.repo, "View code " + ARROW, "btn")); else if (DRAFT) top.push(slot("repo URL"));
+    if (has(p.video)) top.push(ext(p.video, "Watch demo " + ARROW, "btn"));
+    (p.extra || []).forEach(function (x) { if (has(x.url)) top.push(ext(x.url, esc(x.label) + " " + ARROW, "btn")); });
+
+    set("#cs-hero", '<div class="wrap">' +
+      '<a class="back" href="projects.html"><span aria-hidden="true">←</span> All projects</a>' +
+      '<p class="label">Case study <b>' + pad(idx + 1) + "</b></p>" +
+      "<h1>" + t(p.name, "Project name", "ghost") + "</h1>" +
+      '<p class="summary">' + t(p.summary, "Summary — what it is and the result (≤40 words)") + "</p>" +
+      '<dl class="cs-meta">' + meta.filter(function (m) { return has(m[1]) || DRAFT; }).map(function (m) { return "<div><dt>" + m[0] + "</dt><dd>" + t(m[1], m[2]) + "</dd></div>"; }).join("") + "</dl>" +
+      '<div class="actions">' + top.join("") + "</div></div>");
+
+    var sections = [
+      ["problem", "The problem", p.problem, "Who has the problem, why it matters, what constraints existed (≤90 words)"],
+      ["approach", "The approach", p.approach, "Options you considered, what you chose and why, one alternative you rejected (≤180 words)"],
+      ["challenge", "What was hard", p.challenge, "One thing that was hard or went wrong, and the trade-off you accepted (≤100 words)"],
+      ["outcome", "The outcome", p.outcome, "Real numbers, or real feedback and before/after (≤80 words)"],
+      ["reflection", "Looking back", p.reflection, "What you learned and what you'd do next (≤60 words)"]
+    ].filter(function (s) { return has(s[2]) || DRAFT; });
+
+    set("#cs-body", '<div class="wrap">' +
+      (has(p.image) || DRAFT ? '<figure class="cs-figure reveal">' + image(p.image, p.imageAlt, "hero screenshot · 1600×1000", 1600, 1000) + "</figure>" : "") +
+      '<div class="cs-layout">' +
+        '<nav class="cs-toc" aria-label="On this page"><p class="label">On this page</p><ol>' +
+          sections.map(function (s) { return '<li><a href="#' + s[0] + '">' + s[1] + "</a></li>"; }).join("") +
+        "</ol></nav>" +
+        '<div class="prose">' + sections.map(function (s, i) {
+          return '<section class="cs-section reveal" id="' + s[0] + '" aria-labelledby="' + s[0] + '-h">' +
+            '<p class="label">' + pad(i + 1) + "</p>" +
+            '<h2 id="' + s[0] + '-h">' + s[1] + "</h2><p>" + t(s[2], s[3], "block") + "</p></section>";
+        }).join("") + tags(p.tags) + "</div>" +
+      "</div></div>");
+
+    var readable = projects.filter(ready), at = readable.indexOf(p);
+    if (readable.length > 1) {
+      var next = readable[(at + 1) % readable.length];
+      set("#cs-next", '<div class="wrap"><a class="cs-next" href="' + caseUrl(next) + '">' +
+        '<p class="label">Next case study</p>' +
+        '<span class="next-name"><span>' + t(next.name, "Next project", "ghost") + '</span><span class="arr" aria-hidden="true">→</span></span></a></div>');
+    }
+
+    // reading progress + active TOC item
+    var bar = document.createElement("div");
+    bar.className = "progress"; bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    window.addEventListener("scroll", function () {
+      var h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = "scaleX(" + (h > 0 ? scrollY / h : 0) + ")";
+    }, { passive: true });
+    if ("IntersectionObserver" in window) {
+      var tocLinks = document.querySelectorAll(".cs-toc a");
+      var so = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          tocLinks.forEach(function (a) { a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id); });
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      document.querySelectorAll(".cs-section").forEach(function (s) { so.observe(s); });
+    }
+  }
 })();
