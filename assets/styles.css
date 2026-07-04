@@ -552,3 +552,40 @@ h2 { font-weight: 600; }
 .skills strong { text-transform: none; letter-spacing: -.01em; }
 .cs-next .next-name { text-transform: none; letter-spacing: -.02em; }
 .monogram { box-shadow: inset 0 0 10px var(--accent-dim); }
+
+/* ---------- Hero: kicker + readout bar ---------- */
+.hero { padding-top: clamp(3rem, 8vw, 6.5rem); }
+.hero-kicker { display: flex; align-items: center; gap: .8rem; margin-bottom: var(--space-3); }
+.hero-kicker span { width: 2.5rem; height: 1px; background: var(--accent); }
+.hero-name { margin-bottom: var(--space-4); }
+.hero-grid { border-top: 0; padding: 0 0 var(--space-4); }
+.hero-panel { max-width: 40rem; }
+.positioning { font-size: clamp(1.25rem, 1vw + 1rem, 1.6rem); }
+
+.readout {
+  display: grid; grid-template-columns: 1fr; margin: 0 0 var(--space-5);
+  border: 1px solid var(--line-strong); border-radius: 4px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  position: relative;
+}
+.readout::before { /* thin aqua index line along the top edge */
+  content: ""; position: absolute; left: -1px; top: -1px; width: 4.5rem; height: 2px; background: var(--accent);
+}
+.readout > div { padding: .95rem 1.15rem; border-bottom: 1px solid var(--line); min-width: 0; }
+.readout > div:last-child { border-bottom: 0; }
+.readout dt { font-family: var(--font-mono); font-size: var(--step-xs); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.readout dd { margin: .35rem 0 0; font-weight: 500; display: flex; align-items: center; gap: .55rem; overflow-wrap: anywhere; }
+
+@media (min-width: 640px) {
+  .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .readout > div { border-right: 1px solid var(--line); }
+  .readout > div:nth-child(2n) { border-right: 0; }
+  .readout > div:nth-last-child(-n+2) { border-bottom: 0; }
+}
+@media (min-width: 1024px) {
+  .hero-grid { grid-template-columns: 1fr; justify-items: end; }
+  .readout { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+  .readout > div { border-bottom: 0; border-right: 1px solid var(--line); }
+  .readout > div:last-child { border-right: 0; }
+}
