@@ -194,4 +194,37 @@ window.CONTENT = {
     photo: "",
     photoAlt: ""
   },
+
+  // ---------- Teaching & research page (academic.html): for lecturing applications ----------
+  academic: {
+    title: "Teaching & research",
+    intro: "I'm a software engineer who teaches. I've run hands-on programming labs at NIBM, and my current research looks at how long IT graduates in Sri Lanka take to find their first job.",
+    teaching: [
+      { role: "IT Instructor", place: "National Institute of Business Management (NIBM)", dates: "Apr – Oct 2025",
+        points: [
+          "Ran hands-on practical sessions on software development and core programming concepts.",
+          "Guided students as they built their own applications.",
+          "Gave technical support during labs and academic activities."
+        ] }
+    ],
+    philosophy: "",         // how you teach, in your own words: 3-5 sentences, with one real moment from your labs
+    subjects: [
+      { name: "Programming fundamentals", proof: "Taught in practical labs at NIBM" },
+      { name: "Data structures & algorithms", proof: "Dijkstra, A*, Bellman-Ford and knapsack solvers written from scratch" },
+      { name: "Web development", proof: "Full-stack work at Unicat Solutions and MountainOrg" },
+      { name: "Databases", proof: "PostgreSQL, MySQL, SQLite and MongoDB across my projects" },
+      { name: "Machine learning", proof: "Survival-analysis research and a retinal image classifier" },
+      { name: "Software engineering practice", proof: "Led a development team: planning, testing and code reviews" }
+    ],
+    research: ["time-to-employment", "retinatrace"],      // project slugs
+    tools: ["ada-degree-monitor", "smarts-lms"],          // learning tools you've built (project slugs)
+    education: [
+      { name: "BSc (Hons) in Computing", place: "Coventry University", note: "Reading" },
+      { name: "BSc in Applied Data Analytics", place: "University of Colombo, Faculty of Science", note: "Reading" },
+      { name: "Higher National Diploma in Software Engineering", place: "NIBM", note: "Distinction" },
+      { name: "Diploma in Software Engineering", place: "NIBM", note: "Gold medalist, Distinction" }
+    ],
+    languages: "English (fluent), Sinhala (fluent), Tamil (conversational)",
+    contact: { heading: "Let's talk about teaching.", text: "I'm open to teaching and lecturing roles. References are available on request." }
+  },
 };
