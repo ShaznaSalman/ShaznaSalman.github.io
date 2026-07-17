@@ -397,4 +397,27 @@
       document.querySelectorAll(".cs-section").forEach(function (s) { so.observe(s); });
     }
   }
+
+  // ---------- about ----------
+  function renderAbout() {
+    document.title = "About" + (name ? " — " + name : "");
+    var a = C.about || {};
+    var paras = (a.paragraphs || []).filter(function (x) { return has(x) || DRAFT; });
+    var facts = [["From", a.from, "where you're from"], ["Cares about", a.caresAbout, "what you care about"],
+                 ["Learning now", a.learning, "what you're learning"], ["Highlight", a.detail, "one specific, memorable detail"]];
+    set("#about", '<div class="wrap">' +
+      '<p class="label">About</p>' +
+      "<h1>" + (first ? 'Hi, I\'m <span class="hl grad">' + esc(first) + "</span>." : slot("Hi, I'm you.", "ghost")) + "</h1>" +
+      '<div class="about-grid">' +
+        '<div class="about-body prose">' + paras.map(function (x, i) {
+          return "<p>" + t(x, i ? "another paragraph" : "Your story, first person, specific. Where you're from, how you got into this, what you're after.", "block") + "</p>";
+        }).join("") + "</div>" +
+        (has(a.photo) || DRAFT ? '<div class="about-photo reveal">' + image(a.photo, a.photoAlt, "optional photo · 4:5", 800, 1000) + "</div>" : "") +
+      "</div>" +
+      (C.academic ? '<p class="about-teach"><a class="btn btn-sm" href="academic.html">My teaching and research <span class="arrow" aria-hidden="true">→</span></a></p>' : "") +
+      '<dl class="facts">' + facts.filter(function (f) { return has(f[1]) || DRAFT; }).map(function (f) {
+        return '<div class="reveal"><dt>' + f[0] + "</dt><dd>" + t(f[1], f[2]) + "</dd></div>"; }).join("") + "</dl>" +
+      "</div>");
+    set("#contact", '<div class="wrap">' + contactBlock() + "</div>");
+  }
 })();
