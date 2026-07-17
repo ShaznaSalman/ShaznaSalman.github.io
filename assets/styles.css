@@ -589,3 +589,17 @@ h2 { font-weight: 600; }
   .readout > div { border-bottom: 0; border-right: 1px solid var(--line); }
   .readout > div:last-child { border-right: 0; }
 }
+
+/* ---------- Gear train (hero background) ---------- */
+.machine {
+  position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 75% 95% at 78% 42%, #000 45%, transparent 80%);
+          mask-image: radial-gradient(ellipse 75% 95% at 78% 42%, #000 45%, transparent 80%);
+}
+@media (max-width: 759px) { .machine { opacity: .55; } }
+
+/* day mode: darker aqua at the start of button gradients so white text passes AA */
+:root[data-theme="light"] .btn-primary,
+:root[data-theme="light"] .nav .nav-cta { background: linear-gradient(100deg, #087f9c, var(--blue)); color: #fff; }
+:root[data-theme="light"] .btn-primary:hover,
+:root[data-theme="light"] .nav .nav-cta:hover { background: var(--warm); color: #fff; }
