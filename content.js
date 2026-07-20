@@ -227,4 +227,13 @@ window.CONTENT = {
     languages: "English (fluent), Sinhala (fluent), Tamil (conversational)",
     contact: { heading: "Let's talk about teaching.", text: "I'm open to teaching and lecturing roles. References are available on request." }
   },
+
+  now: {
+    updated: "December 2026",
+    items: [
+      "Reading for a BSc (Hons) in Computing, Coventry University (via NIBM)",
+      "Level I of the BSc in Applied Data Analytics, University of Colombo",
+      ""
+    ]
+  },
 };
