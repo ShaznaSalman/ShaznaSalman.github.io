@@ -236,4 +236,9 @@ window.CONTENT = {
       ""
     ]
   },
+
+  contact: {
+    heading: "Let's build something useful.",
+    text: "I'm open to software engineering roles."
+  },
 };
