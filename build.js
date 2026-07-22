@@ -18,3 +18,16 @@ const base = site.url ? site.url.replace(/\/*$/, "/") : "";
 if (!base) warnings.push("site.url is empty in content.js: link-preview images and sitemap.xml need your final web address.");
 
 fs.rmSync(out, { recursive: true, force: true });
+
+// ---------- files ----------
+const copy = f => {
+  const from = path.resolve(root, f);
+  if (!from.startsWith(root + path.sep)) throw new Error("Outside the project: " + f);
+  if (!fs.existsSync(from)) { warnings.push("Missing file: " + f); return; }
+  fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true });
+  fs.copyFileSync(from, path.join(out, f));
+};
+const local = f => f && !/^https?:/.test(f);
+["assets/styles.css", "assets/main.js", "assets/gears.js", "favicon.svg", "images/og-image.png"].forEach(copy);
+[...C.projects.map(p => p.image), C.about.photo, C.links.resume].filter(local).forEach(copy);
+write("content.js", "window.CONTENT = " + JSON.stringify({ ...C, draftMode: false, built: true }) + ";\n");
