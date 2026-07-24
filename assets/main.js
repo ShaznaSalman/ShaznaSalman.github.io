@@ -420,4 +420,39 @@
       "</div>");
     set("#contact", '<div class="wrap">' + contactBlock() + "</div>");
   }
+
+  // ---------- teaching & research ----------
+  function renderAcademic() {
+    var a = C.academic || {};
+    document.title = a.title + (name ? " — " + name : "");
+    function bySlug(list) { return (list || []).map(function (s) { return projects.filter(function (p) { return p.slug === s; })[0]; }).filter(Boolean); }
+    function block(id, title, html) {
+      return '<section class="cat" aria-labelledby="' + id + '-h"><h2 id="' + id + '-h">' + title + "</h2>" + html + "</section>";
+    }
+    function work(list) {
+      return '<ul class="more-list">' + bySlug(list).map(function (p) {
+        return projectRow({ name: p.name, year: p.timeline, desc: p.oneLiner, tech: (p.tags || []).slice(0, 3).join(" · "), live: p.live, repo: p.repo, cs: ready(p) ? caseUrl(p) : "" });
+      }).join("") + "</ul>";
+    }
+    set("#academic", '<div class="wrap">' +
+      '<p class="print-only print-name">' + esc(name) + "</p><h1>" + esc(a.title) + '</h1><p class="print-only">' + esc(links.email) + " · " + esc(String(links.linkedin || "").replace(/^https?:\/\/(www\.)?/, "")) + "</p>" +
+      '<div class="prose about-body"><p>' + esc(a.intro) + "</p></div>" +
+      '<div class="actions"><a class="btn btn-primary" href="#contact">Get in touch</a><button class="btn" type="button" id="print-cv">Save as PDF</button></div>' +
+      block("teaching", "Teaching experience", (a.teaching || []).map(function (x) {
+        return '<article class="post"><h3>' + esc(x.role) + '</h3><p class="muted">' + esc(x.place) + " · " + esc(x.dates) + "</p><ul>" +
+          x.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></article>";
+      }).join("")) +
+      (has(a.philosophy) || DRAFT ? block("philosophy", "How I teach", '<div class="prose"><p>' + t(a.philosophy, "how you teach, in your own words, with one real moment from your labs", "block") + "</p></div>") : "") +
+      block("subjects", "Subjects I can teach", '<ul class="subjects">' + (a.subjects || []).map(function (s) {
+        return "<li><h3>" + esc(s.name) + "</h3><p>" + esc(s.proof) + "</p></li>";
+      }).join("") + "</ul>") +
+      block("research", "Research", work(a.research)) +
+      block("tools", "Learning tools I've built", work(a.tools)) +
+      block("education", "Education", '<ul class="more-list edu">' + (a.education || []).map(function (e) {
+        return "<li><div class=\"more-main\"><h3>" + esc(e.name) + "</h3><p>" + esc(e.place) + '</p></div><span class="more-tech">' + esc(e.note) + "</span></li>";
+      }).join("") + "</ul>" + (has(a.languages) ? '<p class="langs"><strong>Languages:</strong> ' + esc(a.languages) + "</p>" : "")) +
+      "</div>");
+    $("#print-cv").addEventListener("click", function () { window.print(); });
+    set("#contact", '<div class="wrap">' + contactBlock(a.contact) + "</div>");
+  }
 })();
