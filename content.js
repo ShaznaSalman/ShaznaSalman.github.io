@@ -241,4 +241,11 @@ window.CONTENT = {
     heading: "Let's build something useful.",
     text: "I'm open to software engineering roles."
   },
+
+  notFound: {
+    headline: "This gear isn't connected to anything.",
+    message: "The page you wanted has slipped out of the drivetrain. Head back and pick another route."
+  },
+
+  footerLine: "Shazna Salman · Kurunegala, Sri Lanka"
 };
