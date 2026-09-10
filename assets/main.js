@@ -455,4 +455,61 @@
     $("#print-cv").addEventListener("click", function () { window.print(); });
     set("#contact", '<div class="wrap">' + contactBlock(a.contact) + "</div>");
   }
+
+  // ---------- 404 ----------
+  function renderNotFound() {
+    var n = C.notFound || {};
+    document.title = "Page not found" + (name ? " — " + name : "");
+    set("#nf", '<div class="wrap nf"><p class="label">Signal lost</p><p class="big" aria-hidden="true">404</p>' +
+      "<h1>" + t(n.headline, "404 headline, in your voice") + "</h1>" +
+      '<div class="prose"><p class="muted">' + t(n.message, "short, playful message in your voice") + "</p></div>" +
+      '<div class="actions"><a class="btn btn-primary" href="index.html">Back home <span class="arrow" aria-hidden="true">→</span></a>' +
+      '<a class="btn" href="index.html#work">See the work</a></div></div>');
+  }
+
+  if (has(site.description)) {
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute("content", site.description);
+  }
+
+  if (page === "home") renderHome();
+  else if (page === "project") renderProject();
+  else if (page === "projects") renderProjects();
+  else if (page === "academic") renderAcademic();
+  else if (page === "about") renderAbout();
+  else if (page === "404") renderNotFound();
+
+  // contact links on pages without a contact section go home
+  if (!$("#contact")) document.querySelectorAll('a[href="#contact"]').forEach(function (a) { a.href = "index.html#contact"; });
+
+  // copy email
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copy]");
+    if (!b || !navigator.clipboard) return;
+    navigator.clipboard.writeText(b.getAttribute("data-copy")).then(function () {
+      b.textContent = "Copied ✓";
+      var s = $("#copy-status"); if (s) s.textContent = "Email copied to clipboard";
+      setTimeout(function () { b.textContent = "Copy"; }, 1800);
+    });
+  });
+
+  // draft helper: how many slots are left
+  if (DRAFT) {
+    var left = document.querySelectorAll("[data-slot]").length;
+    var pill = document.createElement("div");
+    pill.className = "draft-pill"; pill.setAttribute("role", "note");
+    pill.innerHTML = "<i aria-hidden=\"true\"></i>Draft · " + left + " slot" + (left === 1 ? "" : "s") + " to fill in content.js";
+    document.body.appendChild(pill);
+  }
+
+  // scroll reveal
+  var rows = document.querySelectorAll(".reveal");
+  if (reduce || !("IntersectionObserver" in window)) {
+    rows.forEach(function (r) { r.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    rows.forEach(function (r) { io.observe(r); });
+  }
 })();
