@@ -643,3 +643,27 @@ h2 { font-weight: 600; }
 @media (min-width: 1024px) { .cats { grid-template-columns: repeat(3, 1fr); } }
 .cat { margin-top: var(--space-5); scroll-margin-top: 0; }
 .cat h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); margin-bottom: var(--space-2); }
+
+/* ---------- Theme switch: sun turns into moon, new theme spreads from the button ---------- */
+.icon-btn .sky { width: 1.35rem; height: 1.35rem; overflow: visible; }
+.sky-disc, .sky-shadow, .sky-rays { transform-box: view-box; transform-origin: 12px 12px; }
+.sky { transform: rotate(360deg); transition: transform .9s var(--ease); }
+.sky-disc, .sky-shadow, .sky-rays { transition: transform .7s var(--ease), opacity .4s; }
+.sky-rays { transform: rotate(-90deg) scale(.3); opacity: 0; }
+:root[data-theme="light"] .sky { transform: rotate(0deg); }
+:root[data-theme="light"] .sky-disc { transform: scale(.52); }
+:root[data-theme="light"] .sky-shadow { transform: translate(14px, -14px); }
+:root[data-theme="light"] .sky-rays { transform: none; opacity: 1; }
+
+/* colours switch at once under the spreading circle; only the icon keeps moving */
+.theme-wipe *:not(.sky, .sky *), .theme-wipe *::before, .theme-wipe *::after { transition: none !important; }
+.theme-wipe #theme-toggle { view-transition-name: theme-toggle; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: theme-wipe .85s cubic-bezier(.6, 0, .2, 1) both; mix-blend-mode: normal; }
+::view-transition-old(theme-toggle) { display: none; }
+::view-transition-new(theme-toggle) { animation: none; }
+@keyframes theme-wipe {
+  from { clip-path: circle(0 at var(--wipe-x) var(--wipe-y)); }
+  to { clip-path: circle(var(--wipe-r) at var(--wipe-x) var(--wipe-y)); }
+}
+.theme-fade, .theme-fade *:not(.sky, .sky *) { transition: background-color .6s, color .6s, border-color .6s !important; }
