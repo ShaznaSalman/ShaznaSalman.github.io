@@ -686,3 +686,28 @@ h2 { font-weight: 600; }
   .more-list.edu li { grid-template-columns: minmax(0, 1fr) 16rem; }
   .more-list.edu .more-tech { text-align: right; }
 }
+
+/* ---------- Printing: plain black on white ---------- */
+@media print {
+  @page { size: A4; margin: 13mm 15mm; }
+  :root, :root[data-theme] { --bg: #fff; --bg-2: #fff; --surface: #fff; --text: #111; --muted: #444; --accent-text: #0a5c75; --accent: #0a5c75; --line: #ddd; --line-strong: #999; --glow: none; color-scheme: light; }
+  html { font-size: 11px; }
+  .more-main p, .subjects p, .more-tech, .more-year { font-size: .98rem; line-height: 1.4; }
+  body { background: #fff !important; color: #111; }
+  body::before, body::after, .site-header, .site-footer, .skip-link, .draft-pill, .actions, .more-links, .machine, .slot, .cursor-preview, .progress { display: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .wrap { width: 100%; max-width: none; padding: 0; margin: 0; }
+  .about-hero { padding: 0; }
+  .about-hero h1 { font-size: 1.6rem; margin: 0 0 .3rem; color: #0a5c75; }
+  .print-only { display: block; margin: 0 0 .8rem; }
+  .print-name { font-family: var(--font-display); font-size: 2.8rem; font-weight: 700; line-height: 1.1; margin: 0 0 .3rem; }
+  .prose, .post ul { max-width: none; }
+  .about-body p:first-child { font-size: 1.3rem; }
+  .cat { margin-top: 1rem; }
+  .cat h2 { font-size: 1.5rem; margin-bottom: .5rem; break-after: avoid; }
+  .more-list li, .more-list.edu li { grid-template-columns: 3.5rem 1fr 12rem; padding: .35rem 0; break-inside: avoid; }
+  .more-list.edu li { grid-template-columns: 1fr 14rem; }
+  .subjects { grid-template-columns: 1fr 1fr 1fr; gap: .8rem 1.5rem; padding-top: .7rem; }
+  .cat:has(.slot) { display: none; }
+  body[data-page="academic"] #contact { display: none; }
+}
