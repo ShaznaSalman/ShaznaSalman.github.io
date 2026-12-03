@@ -3,7 +3,8 @@
 (function () {
   "use strict";
   var C = window.CONTENT || {};
-  var DRAFT = C.draftMode !== false;
+  // empty-field slots are only ever shown on your own computer, never on the public site
+  var DRAFT = C.draftMode !== false && /^(|localhost|127\.0\.0\.1)$/.test(location.hostname);
   var page = document.body.getAttribute("data-page");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
