@@ -280,12 +280,30 @@
           '<p class="label">Based in</p>' +
           '<p class="big-stat">' + t(site.location ? site.location.split(/[·,]/)[0] : "", "your city") + "</p>" +
         "</article>" : "") +
-      "</div>" + "</div>");
+      "</div>" + techBadges() + "</div>");
     localTime();
 
     set("#contact", '<div class="wrap">' + contactBlock() + "</div>");
   }
 
+  // light badges get dark text; the rest get white text, deepened a little if needed so it stays readable
+  function badgeStyle(hex) {
+    var rgb = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); });
+    function lum() {
+      var l = rgb.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+      return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+    }
+    if (lum() > 0.32) return "--b:" + hex + ";--i:#0b0d14";
+    while (lum() > 0.183) rgb = rgb.map(function (v) { return v * 0.97; });
+    return "--b:rgb(" + rgb.map(Math.round).join(" ") + ");--i:#fff";
+  }
+  function techBadges() {
+    var list = C.tech || [], icons = window.TECH_ICONS || {};
+    if (!list.length) return "";
+    return '<div class="more reveal"><div class="more-head"><h3 class="more-title">Technologies I work with</h3></div><ul class="badges">' + list.map(function (x) {
+      return '<li class="badge" style="' + badgeStyle(x[1]) + '">' + (icons[x[0]] ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[x[0]] + '"/></svg>' : "") + esc(x[0]) + "</li>";
+    }).join("") + "</ul></div>";
+  }
   // signature interaction: project screenshot follows the cursor on desktop
   function hoverPreview(list) {
     if (!finePointer || reduce) return;

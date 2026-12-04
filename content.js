@@ -179,6 +179,16 @@ window.CONTENT = {
     { name: "Team leadership", context: "Led the dev team at MountainOrg: planning, code reviews, testing" }
   ],
 
+  // ---------- Badges: name and colour (icons come from assets/tech-icons.js) ----------
+  tech: [
+    ["JavaScript", "#f0db4f"], ["TypeScript", "#007acc"], ["React", "#61dbfb"], ["Next.js", "#000000"], ["Node.js", "#3c873a"], ["Express.js", "#000000"],
+    ["HTML5", "#e34f26"], ["CSS3", "#1572b6"], ["Tailwind CSS", "#092749"], ["Bootstrap", "#563d7c"], ["Python", "#3776ab"], ["TensorFlow", "#ff6f00"],
+    ["Keras", "#d00000"], ["PyTorch", "#ee4c2c"], ["NumPy", "#013243"], ["pandas", "#150458"], ["scikit-learn", "#f7931e"], ["Java", "#007396"],
+    ["Spring Boot", "#6db33f"], ["Kotlin", "#0095d5"], ["C#", "#239120"], ["C++", "#00599c"], ["PHP", "#777bb4"], ["Laravel", "#ff2d20"],
+    ["jQuery", "#0769ad"], ["WordPress", "#21759b"], ["MySQL", "#4479a1"], ["PostgreSQL", "#336791"], ["MongoDB", "#4ea94b"], ["SQL Server", "#cc2927"],
+    ["Oracle", "#f80000"], ["Arduino", "#00979d"], ["Git", "#f05032"], ["Postman", "#ff6c37"]
+  ],
+
   // ---------- Deep lane: the human layer ----------
   about: {
     intro: "I'm a software engineer from Kurunegala, Sri Lanka. I've led a development team, taught programming labs, and I'm now reading for two degrees at once: Computing and Applied Data Analytics.",
