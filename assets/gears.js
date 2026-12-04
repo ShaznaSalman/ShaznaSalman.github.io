@@ -24,10 +24,10 @@
     var light = document.documentElement.getAttribute("data-theme") === "light";
     P = {
       light: light,
-      aqua: v("--accent", "#3ce0ff"), green: v("--accent-2", "#2bf5b0"),
-      blue: v("--blue", "#4d7dff"), warm: v("--warm", "#ffb45e"),
+      aqua: v("--accent", "#7bdcff"), green: v("--accent-2", "#ff6fae"),
+      blue: v("--blue", "#9d8cff"), warm: v("--warm", "#ffb45e"),
       line: light ? "rgba(6,26,38,.10)" : "rgba(120,200,255,.07)",
-      fill: light ? "rgba(10,165,200,.05)" : "rgba(60,224,255,.035)",
+      fill: light ? "rgba(10,165,200,.05)" : "rgba(123,220,255,.035)",
       alpha: light ? 0.6 : 0.62
     };
   }
@@ -138,7 +138,7 @@
       traces.push({ pts: pts, len: polyLen(pts), c: i % 3 === 0 ? P.green : P.aqua, off: (i * 0.37) % 1 });
     });
     traces.forEach(function (tr) {
-      bctx.strokeStyle = P.light ? "rgba(6,111,138,.22)" : "rgba(60,224,255,.16)";
+      bctx.strokeStyle = P.light ? "rgba(6,111,138,.22)" : "rgba(123,220,255,.16)";
       bctx.lineWidth = 1;
       bctx.beginPath(); bctx.moveTo(tr.pts[0][0], tr.pts[0][1]);
       for (var k = 1; k < tr.pts.length; k++) bctx.lineTo(tr.pts[k][0], tr.pts[k][1]);
@@ -215,7 +215,7 @@
     var em = Math.max(15, Math.min(25, W / 76)), pad = em * 0.7, boxes = [];
     function block(l, t, r, b) { boxes.push([l - pad, t - pad, r + pad, b + pad]); }
     var hero = canvas.parentNode;
-    hero.querySelectorAll(".hero-panel, .readout").forEach(function (el) {
+    hero.querySelectorAll(".hero-panel, .readout, .nf > *").forEach(function (el) {
       var r = el.getBoundingClientRect(); block(r.left - rect.left, r.top - rect.top, r.right - rect.left, r.bottom - rect.top);
     });
     // text lines: block only as wide as the words themselves
