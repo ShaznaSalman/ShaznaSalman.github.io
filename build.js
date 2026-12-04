@@ -28,7 +28,7 @@ const copy = f => {
   fs.copyFileSync(from, path.join(out, f));
 };
 const local = f => f && !/^https?:/.test(f);
-["assets/styles.css", "assets/main.js", "assets/gears.js", "favicon.svg", "images/og-image.png"].forEach(copy);
+["assets/styles.css", "assets/main.js", "assets/gears.js", "assets/room.js", "assets/tech-icons.js", "favicon.svg", "images/og-image.png"].forEach(copy);
 [...C.projects.map(p => p.image), C.about.photo, C.links.resume].filter(local).forEach(copy);
 write("content.js", "window.CONTENT = " + JSON.stringify({ ...C, draftMode: false, built: true }) + ";\n");
 

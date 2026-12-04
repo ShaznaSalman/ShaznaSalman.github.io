@@ -685,6 +685,26 @@ h2 { font-weight: 600; }
   .more-list.edu .more-tech { text-align: right; }
 }
 
+/* ---------- Pixel room (hero) ---------- */
+.room { display: block; width: 100%; aspect-ratio: 340 / 210; image-rendering: pixelated; pointer-events: none; }
+.hero:has(.room) { padding-top: 0; }
+.hero-name, .stat-num { font-family: var(--font-pixel); }
+.hero-name { font-size: clamp(3rem, 6.1vw, 6.4rem); letter-spacing: -.06em; line-height: .84; margin-bottom: var(--space-3); }
+.hero .hero-grid { justify-items: start; }
+.hero .hero-panel { background-color: color-mix(in srgb, var(--bg) 88%, transparent); }
+@media (max-width: 1023px) {
+  .room { margin-bottom: var(--space-3); -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+}
+@media (min-width: 1024px) {
+  .room {
+    position: absolute; z-index: -1; right: 0; top: 0; width: min(72vw, 78rem);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(#000 78%, transparent); -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(#000 78%, transparent); mask-composite: intersect;
+  }
+  .hero:has(.room) { padding-top: clamp(2rem, 4vw, 5rem); }
+  .hero .hero-panel { max-width: 30rem; }
+}
+
 /* ---------- Printing: plain black on white ---------- */
 @media print {
   @page { size: A4; margin: 13mm 15mm; }

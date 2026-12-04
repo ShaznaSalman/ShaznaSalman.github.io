@@ -211,7 +211,7 @@
     });
     if (has(site.timezone)) readout.push('<div><dt>Local time</dt><dd id="local-time"></dd></div>');
 
-    set("#hero", '<canvas class="machine" aria-hidden="true"></canvas><div class="wrap">' +
+    set("#hero", '<canvas class="room" aria-hidden="true"></canvas><div class="wrap">' +
       '<p class="label hero-kicker"><span aria-hidden="true"></span>Portfolio · ' + new Date().getFullYear() + "</p>" +
       '<h1 class="hero-name"><span class="line"><span>' + line1 + "</span></span>" +
         (line2 ? '<span class="line"><span' + (nameParts.length > 1 ? ' class="grad"' : "") + ">" + line2 + "</span></span>" : "") + "</h1>" +
@@ -280,7 +280,7 @@
           '<p class="label">Based in</p>' +
           '<p class="big-stat">' + t(site.location ? site.location.split(/[·,]/)[0] : "", "your city") + "</p>" +
         "</article>" : "") +
-      "</div></div>");
+      "</div>" + "</div>");
     localTime();
 
     set("#contact", '<div class="wrap">' + contactBlock() + "</div>");
