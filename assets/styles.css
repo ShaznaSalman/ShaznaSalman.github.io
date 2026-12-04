@@ -705,6 +705,9 @@ h2 { font-weight: 600; }
   .hero .hero-panel { max-width: 30rem; }
 }
 
+/* gears live on the 404 page now */
+#nf { position: relative; isolation: isolate; overflow: hidden; }
+
 /* ---------- Printing: plain black on white ---------- */
 @media print {
   @page { size: A4; margin: 13mm 15mm; }

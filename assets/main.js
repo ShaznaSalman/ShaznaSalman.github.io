@@ -461,7 +461,7 @@
   function renderNotFound() {
     var n = C.notFound || {};
     document.title = "Page not found" + (name ? " — " + name : "");
-    set("#nf", '<div class="wrap nf"><p class="label">Signal lost</p><p class="big" aria-hidden="true">404</p>' +
+    set("#nf", '<canvas class="machine" aria-hidden="true"></canvas><div class="wrap nf"><p class="label">Signal lost</p><p class="big" aria-hidden="true">404</p>' +
       "<h1>" + t(n.headline, "404 headline, in your voice") + "</h1>" +
       '<div class="prose"><p class="muted">' + t(n.message, "short, playful message in your voice") + "</p></div>" +
       '<div class="actions"><a class="btn btn-primary" href="index.html">Back home <span class="arrow" aria-hidden="true">→</span></a>' +
