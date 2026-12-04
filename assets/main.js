@@ -280,7 +280,7 @@
           '<p class="label">Based in</p>' +
           '<p class="big-stat">' + t(site.location ? site.location.split(/[·,]/)[0] : "", "your city") + "</p>" +
         "</article>" : "") +
-      "</div>" + techBadges() + "</div>");
+      "</div>" + techBadges() + statistics(groups) + "</div>");
     localTime();
 
     set("#contact", '<div class="wrap">' + contactBlock() + "</div>");
@@ -304,6 +304,18 @@
       return '<li class="badge" style="' + badgeStyle(x[1]) + '">' + (icons[x[0]] ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[x[0]] + '"/></svg>' : "") + esc(x[0]) + "</li>";
     }).join("") + "</ul></div>";
   }
+  function statistics(groups) {
+    var s = C.stats;
+    if (!s) return "";
+    var total = groups.reduce(function (n, g) { return n + g.items.length; }, 0), max = Math.max.apply(0, s.languages.map(function (l) { return l[1]; }));
+    var cells = [s.numbers[0], [total, "projects on this site"], s.numbers[1]];
+    return '<div class="more reveal"><div class="more-head"><h3 class="more-title">My statistics</h3></div><div class="stats">' +
+      '<div class="card"><dl class="stat-row">' + cells.map(function (x) { return "<div><dt>" + esc(x[1]) + '</dt><dd class="stat-num">' + esc(x[0]) + "</dd></div>"; }).join("") + "</dl></div>" +
+      '<div class="card"><p class="label">Most used languages</p><ul class="langs-list">' + s.languages.map(function (l) {
+        return "<li><span>" + esc(l[0]) + "</span><span>" + l[1] + '%</span><i aria-hidden="true" style="--b:' + l[2] + ";--w:" + (l[1] / max * 100).toFixed(1) + '%"></i></li>';
+      }).join("") + '</ul><p class="stat-note">' + esc(s.note) + "</p></div></div></div>";
+  }
+
   // signature interaction: project screenshot follows the cursor on desktop
   function hoverPreview(list) {
     if (!finePointer || reduce) return;

@@ -189,6 +189,16 @@ window.CONTENT = {
     ["Oracle", "#f80000"], ["Arduino", "#00979d"], ["Git", "#f05032"], ["Postman", "#ff6c37"]
   ],
 
+  // ---------- Statistics: real figures only. The project count is worked out by the site ----------
+  stats: {
+    numbers: [["41", "public GitHub repos"], ["1,175", "survey responses in my research"]],
+    languages: [
+      ["Python", 32, "#3776ab"], ["TypeScript", 23, "#3178c6"], ["JavaScript", 14, "#f0db4f"], ["Dart", 14, "#00b4ab"],
+      ["PHP", 5, "#777bb4"], ["Astro", 3, "#ff5d01"], ["SQL", 3, "#ff6fae"], ["CSS", 2, "#9d8cff"]
+    ],
+    note: "Share of code in my public GitHub repos, notebooks not counted. December 2026."
+  },
+
   // ---------- Deep lane: the human layer ----------
   about: {
     intro: "I'm a software engineer from Kurunegala, Sri Lanka. I've led a development team, taught programming labs, and I'm now reading for two degrees at once: Computing and Applied Data Analytics.",
