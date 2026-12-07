@@ -25,7 +25,8 @@ Then open http://localhost:5173.
 | `projects.html` | Every project, grouped by the `categories` in `content.js` |
 | `project.html?p=<slug>` | Case study: problem, approach, challenge, outcome, reflection |
 | `about.html` | Full about section, now, contact |
-| `academic.html` | Teaching and research, for lecturing applications. Prints as a clean PDF |
+| `work/` | Professional version for industry jobs. Prints as a CV |
+| `academic/` | Academic version for teaching and lecturing. Prints as an academic CV |
 | `404.html` | Custom not-found page |
 
 ## Change the look

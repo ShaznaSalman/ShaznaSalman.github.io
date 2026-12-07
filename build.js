@@ -28,13 +28,13 @@ const copy = f => {
   fs.copyFileSync(from, path.join(out, f));
 };
 const local = f => f && !/^https?:/.test(f);
-["assets/styles.css", "assets/main.js", "assets/gears.js", "assets/room.js", "assets/tech-icons.js", "favicon.svg", "images/og-image.png"].forEach(copy);
+["assets/styles.css", "assets/main.js", "assets/gears.js", "assets/room.js", "assets/tech-icons.js", "assets/editions.js", "assets/work.css", "assets/academic.css", "academic.html", "favicon.svg", "images/og-image.png"].forEach(copy);
 [...C.projects.map(p => p.image), C.about.photo, C.links.resume].filter(local).forEach(copy);
 write("content.js", "window.CONTENT = " + JSON.stringify({ ...C, draftMode: false, built: true }) + ";\n");
 
 // ---------- pages ----------
 function page(template, file, title, description, extra = {}) {
-  const url = base + (file === "index.html" ? "" : file);
+  const url = base + file.replace(/(^|\/)index\.html$/, "$1");
   const tags = [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}">`,
@@ -54,8 +54,8 @@ function page(template, file, title, description, extra = {}) {
     .replace(/(<main id="main">)/, (m) => m + `\n    <noscript><div class="wrap"><h1>${esc(title)}</h1><p>${esc(description)}</p><p><a href="mailto:${esc(C.links.email)}">${esc(C.links.email)}</a> · <a href="${esc(C.links.github)}">GitHub</a></p></div></noscript>`);
   if (extra.slug) html = html.replace('data-page="project"', `data-page="project" data-slug="${esc(extra.slug)}"`);
   // a fingerprint on each file name makes browsers fetch it again whenever it changes
-  html = html.replace(/(src|href)="(assets\/[^"?]+|content\.js)"/g, (m, attr, f) =>
-    `${attr}="${f}?v=${crypto.createHash("sha256").update(fs.readFileSync(path.join(out, f))).digest("hex").slice(0, 8)}"`);
+  html = html.replace(/(src|href)="((?:\.\.\/)?)(assets\/[^"?]+|content\.js)"/g, (m, attr, up, f) =>
+    `${attr}="${up}${f}?v=${crypto.createHash("sha256").update(fs.readFileSync(path.join(out, f))).digest("hex").slice(0, 8)}"`);
   write(file, html);
 }
 const ready = p => [p.problem, p.approach, p.challenge, p.outcome, p.reflection].some(x => x && x.trim());
@@ -63,13 +63,14 @@ const studies = C.projects.filter(ready);
 page("index.html", "index.html", `${site.name} | ${site.role}`, site.description);
 page("about.html", "about.html", `About | ${site.name}`, C.about.intro);
 page("projects.html", "projects.html", `All projects | ${site.name}`, `Projects by ${site.name}: ${C.categories.map(c => c.name).join(", ")}.`);
-page("academic.html", "academic.html", `${C.academic.title} | ${site.name}`, C.academic.intro);
+page("work/index.html", "work/index.html", `${site.name} | ${C.professional.headline}`, C.professional.summary);
+page("academic/index.html", "academic/index.html", `${site.name} | Academic portfolio`, C.academic.intro);
 page("404.html", "404.html", `Page not found | ${site.name}`, C.notFound.message, { noindex: true });
 studies.forEach(p => page("project.html", `project-${p.slug}.html`, `${p.name} | ${site.name}`, p.oneLiner, { slug: p.slug }));
 
 write("robots.txt", "User-agent: *\nAllow: /\n" + (base ? `Sitemap: ${base}sitemap.xml\n` : ""));
 if (base) write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  ["", "projects.html", "about.html", "academic.html", ...studies.map(p => `project-${p.slug}.html`)].map(f => `  <url><loc>${esc(base + f)}</loc></url>`).join("\n") + "\n</urlset>\n");
+  ["", "projects.html", "about.html", "work/", "academic/", ...studies.map(p => `project-${p.slug}.html`)].map(f => `  <url><loc>${esc(base + f)}</loc></url>`).join("\n") + "\n</urlset>\n");
 
 C.projects.filter(p => p.featured && !p.image).forEach(p => warnings.push(`No screenshot yet: ${p.name}`));
 console.log(`Built dist/ with ${studies.length} case studies.`);
