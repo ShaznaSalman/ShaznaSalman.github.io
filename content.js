@@ -212,12 +212,52 @@ window.CONTENT = {
     learning: "Applied data analytics and survival analysis",
     detail: "Gold medalist, Diploma in Software Engineering (NIBM)",
     photo: "",
-    photoAlt: ""
+    photoAlt: "",
+    // Beyond the code: your hobbies and interests (shown on the About page). Add as many as you like.
+    hobbies: [
+      { name: "", note: "" },   // e.g. { name: "Astrophotography", note: "one line on what you love about it" }
+      { name: "", note: "" },
+      { name: "", note: "" }
+    ]
   },
 
-  // ---------- Teaching & research page (academic.html): for lecturing applications ----------
+  // ---------- Work history: used by the professional and academic versions ----------
+  experience: [
+    { role: "Software Engineer / Team Lead", place: "MountainOrg", dates: "Oct 2024 – Jan 2026",
+      points: [
+        "Led the development team and coordinated tasks so work was delivered on time.",
+        "Designed and built front-end and back-end features on a microservices architecture.",
+        "Integrated APIs, implemented business logic and designed user interfaces.",
+        "Ran testing and code reviews to keep the application reliable and fast."
+      ] },
+    { role: "IT Instructor", place: "National Institute of Business Management (NIBM)", dates: "Apr – Oct 2025",
+      points: [
+        "Ran hands-on practical sessions on software development and core programming concepts.",
+        "Guided students as they built their own applications, and gave technical support in labs."
+      ] },
+    { role: "Full Stack Developer Intern", place: "Unicat Solutions", dates: "Jul 2024 – Jan 2025",
+      points: [
+        "Handled front-end and back-end development: coding, testing and improving web applications with the team."
+      ] },
+    { role: "Support Intern", place: "Ascension Holdings", dates: "Sep 2023 – Jun 2024",
+      points: [
+        "Ran user testing, found end-user bugs and wrote tickets and reports that improved the product."
+      ] }
+  ],
+
+  // ---------- Professional version (work/): for industry jobs ----------
+  professional: {
+    headline: "Software engineer: full-stack and machine learning",
+    summary: "I've led a development team at MountainOrg, building front- and back-end features on a microservices architecture and running code reviews. I'm reading for a BSc (Hons) in Computing and a BSc in Applied Data Analytics, and my research uses survival analysis on 1,175 real survey responses.",
+    projects: ["pos-system", "time-to-employment", "retinatrace", "smarts-lms"],   // project slugs, in order
+    alsoUsed: "C#, C++, PHP, Linux, Bootstrap, jQuery, PL/SQL, Firebase"
+  },
+
+  // ---------- Academic version (academic/): for teaching and lecturing applications ----------
   academic: {
     title: "Teaching & research",
+    role: "Software engineer and IT instructor",
+    areas: ["Survival analysis", "Graduate employability", "Explainable machine learning", "Medical image analysis"],
     intro: "I'm a software engineer who teaches. I've run hands-on programming labs at NIBM, and my current research looks at how long IT graduates in Sri Lanka take to find their first job.",
     teaching: [
       { role: "IT Instructor", place: "National Institute of Business Management (NIBM)", dates: "Apr – Oct 2025",
