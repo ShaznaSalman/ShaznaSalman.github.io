@@ -58,7 +58,6 @@
     '<nav class="nav" aria-label="Main"><ul>' +
       '<li><a href="index.html#work"' + (page === "project" || page === "projects" ? ' aria-current="page"' : "") + ">Work</a></li>" +
       '<li><a href="about.html"' + (page === "about" ? ' aria-current="page"' : "") + ">About</a></li>" +
-      (C.academic ? '<li class="nav-hide-sm"><a href="academic.html"' + (page === "academic" ? ' aria-current="page"' : "") + ">Teaching</a></li>" : "") +
       (has(links.resume) ? '<li class="nav-hide-sm">' + ext(links.resume, "Resume") + "</li>" : "") +
     "</ul>" +
     '<button class="icon-btn" id="theme-toggle" type="button"></button>' +
@@ -430,6 +429,14 @@
   }
 
   // ---------- about ----------
+  function hobbies(list) {
+    list = (list || []).filter(function (h) { return has(h.name) || DRAFT; });
+    if (!list.length) return "";
+    return '<section class="hobbies" aria-labelledby="hobbies-h"><h2 id="hobbies-h">Beyond the code</h2><ul>' +
+      list.map(function (h) {
+        return '<li class="reveal"><h3>' + t(h.name, "a hobby or interest") + "</h3><p>" + t(h.note, "one line on why you love it") + "</p></li>";
+      }).join("") + "</ul></section>";
+  }
   function renderAbout() {
     document.title = "About" + (name ? " — " + name : "");
     var a = C.about || {};
@@ -445,57 +452,24 @@
         }).join("") + "</div>" +
         (has(a.photo) || DRAFT ? '<div class="about-photo reveal">' + image(a.photo, a.photoAlt, "optional photo · 4:5", 800, 1000) + "</div>" : "") +
       "</div>" +
-      (C.academic ? '<p class="about-teach"><a class="btn btn-sm" href="academic.html">My teaching and research <span class="arrow" aria-hidden="true">→</span></a></p>' : "") +
       '<dl class="facts">' + facts.filter(function (f) { return has(f[1]) || DRAFT; }).map(function (f) {
         return '<div class="reveal"><dt>' + f[0] + "</dt><dd>" + t(f[1], f[2]) + "</dd></div>"; }).join("") + "</dl>" +
+      hobbies(a.hobbies) +
       "</div>");
     set("#contact", '<div class="wrap">' + contactBlock() + "</div>");
-  }
-
-  // ---------- teaching & research ----------
-  function renderAcademic() {
-    var a = C.academic || {};
-    document.title = a.title + (name ? " — " + name : "");
-    function bySlug(list) { return (list || []).map(function (s) { return projects.filter(function (p) { return p.slug === s; })[0]; }).filter(Boolean); }
-    function block(id, title, html) {
-      return '<section class="cat" aria-labelledby="' + id + '-h"><h2 id="' + id + '-h">' + title + "</h2>" + html + "</section>";
-    }
-    function work(list) {
-      return '<ul class="more-list">' + bySlug(list).map(function (p) {
-        return projectRow({ name: p.name, year: p.timeline, desc: p.oneLiner, tech: (p.tags || []).slice(0, 3).join(" · "), live: p.live, repo: p.repo, cs: ready(p) ? caseUrl(p) : "" });
-      }).join("") + "</ul>";
-    }
-    set("#academic", '<div class="wrap">' +
-      '<p class="print-only print-name">' + esc(name) + "</p><h1>" + esc(a.title) + '</h1><p class="print-only">' + esc(links.email) + " · " + esc(String(links.linkedin || "").replace(/^https?:\/\/(www\.)?/, "")) + "</p>" +
-      '<div class="prose about-body"><p>' + esc(a.intro) + "</p></div>" +
-      '<div class="actions"><a class="btn btn-primary" href="#contact">Get in touch</a><button class="btn" type="button" id="print-cv">Save as PDF</button></div>' +
-      block("teaching", "Teaching experience", (a.teaching || []).map(function (x) {
-        return '<article class="post"><h3>' + esc(x.role) + '</h3><p class="muted">' + esc(x.place) + " · " + esc(x.dates) + "</p><ul>" +
-          x.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></article>";
-      }).join("")) +
-      (has(a.philosophy) || DRAFT ? block("philosophy", "How I teach", '<div class="prose"><p>' + t(a.philosophy, "how you teach, in your own words, with one real moment from your labs", "block") + "</p></div>") : "") +
-      block("subjects", "Subjects I can teach", '<ul class="subjects">' + (a.subjects || []).map(function (s) {
-        return "<li><h3>" + esc(s.name) + "</h3><p>" + esc(s.proof) + "</p></li>";
-      }).join("") + "</ul>") +
-      block("research", "Research", work(a.research)) +
-      block("tools", "Learning tools I've built", work(a.tools)) +
-      block("education", "Education", '<ul class="more-list edu">' + (a.education || []).map(function (e) {
-        return "<li><div class=\"more-main\"><h3>" + esc(e.name) + "</h3><p>" + esc(e.place) + '</p></div><span class="more-tech">' + esc(e.note) + "</span></li>";
-      }).join("") + "</ul>" + (has(a.languages) ? '<p class="langs"><strong>Languages:</strong> ' + esc(a.languages) + "</p>" : "")) +
-      "</div>");
-    $("#print-cv").addEventListener("click", function () { window.print(); });
-    set("#contact", '<div class="wrap">' + contactBlock(a.contact) + "</div>");
   }
 
   // ---------- 404 ----------
   function renderNotFound() {
     var n = C.notFound || {};
+    var home = (location.pathname.match(/\/(work|academic)\//) || [])[1];
     document.title = "Page not found" + (name ? " — " + name : "");
     set("#nf", '<canvas class="machine" aria-hidden="true"></canvas><div class="wrap nf"><p class="label">Signal lost</p><p class="big" aria-hidden="true">404</p>' +
       "<h1>" + t(n.headline, "404 headline, in your voice") + "</h1>" +
       '<div class="prose"><p class="muted">' + t(n.message, "short, playful message in your voice") + "</p></div>" +
+      (home ? '<div class="actions"><a class="btn btn-primary" href="' + home + '/">Back home <span class="arrow" aria-hidden="true">→</span></a></div></div>' :
       '<div class="actions"><a class="btn btn-primary" href="index.html">Back home <span class="arrow" aria-hidden="true">→</span></a>' +
-      '<a class="btn" href="index.html#work">See the work</a></div></div>');
+      '<a class="btn" href="index.html#work">See the work</a></div></div>'));
   }
 
   if (has(site.description)) {
@@ -506,7 +480,6 @@
   if (page === "home") renderHome();
   else if (page === "project") renderProject();
   else if (page === "projects") renderProjects();
-  else if (page === "academic") renderAcademic();
   else if (page === "about") renderAbout();
   else if (page === "404") renderNotFound();
 

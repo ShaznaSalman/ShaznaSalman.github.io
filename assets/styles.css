@@ -666,24 +666,14 @@ h2 { font-weight: 600; }
 }
 .theme-fade, .theme-fade *:not(.sky, .sky *) { transition: background-color .6s, color .6s, border-color .6s !important; }
 
-/* ---------- Teaching & research ---------- */
-.about-teach { margin: var(--space-3) 0 0; }
-#academic .actions { margin-top: var(--space-3); }
-.post h3, .subjects h3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line-height: 1.3; letter-spacing: 0; margin: 0; }
-.post { border-top: 1px solid var(--line-strong); padding-top: 1rem; }
-.post p { margin: .2rem 0 .8rem; }
-.post ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; max-width: var(--measure); }
-.post li::marker { color: var(--accent); }
-.subjects { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4rem 2.5rem; border-top: 1px solid var(--line-strong); padding-top: 1.2rem; }
-.subjects p { margin: .2rem 0 0; color: var(--muted); font-size: var(--step-small); }
-.langs { margin: 1.2rem 0 0; }
-.print-only { display: none; }
-@media (min-width: 640px) { .subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) {
-  .subjects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .more-list.edu li { grid-template-columns: minmax(0, 1fr) 16rem; }
-  .more-list.edu .more-tech { text-align: right; }
-}
+/* ---------- Beyond the code (hobbies) ---------- */
+.hobbies { margin-top: var(--space-5); }
+.hobbies h2 { font-size: var(--step-h3); margin-bottom: var(--space-2); }
+.hobbies ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.hobbies li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.3rem; }
+.hobbies h3 { font-size: 1.15rem; margin: 0 0 .35rem; color: var(--warm); }
+.hobbies p { margin: 0; color: var(--muted); }
+@media (min-width: 640px) { .hobbies ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* ---------- Pixel room (hero) ---------- */
 .room { display: block; width: 100%; aspect-ratio: 340 / 210; image-rendering: pixelated; pointer-events: none; }
