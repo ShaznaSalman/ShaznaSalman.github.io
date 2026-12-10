@@ -38,9 +38,29 @@
     doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
-    medal: '<circle cx="12" cy="15" r="5"/><path d="M8.5 11 6 3h4l2 5 2-5h4l-2.5 8"/>'
+    medal: '<circle cx="12" cy="15" r="5"/><path d="M8.5 11 6 3h4l2 5 2-5h4l-2.5 8"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+    code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/>',
+    layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+    cap: '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>',
+    send: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.6 5.2"/>',
+    db: '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    board: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="m8 20 4-4 4 4M7 8.5h6M7 11.5h9"/>',
+    headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+    rocket: '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M9 15l-3-3c1-4 5-9 13-9 0 8-5 12-9 13z"/><circle cx="15" cy="9" r="1.6"/>',
+    chart: '<path d="M4 20V4M4 20h16"/><path d="m7 15 4-4 3 3 5-6"/>',
+    spark: '<path d="M12 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z"/><path d="M19 3v4M17 5h4"/>'
   };
   function icon(n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
+  // a real technology logo (Simple Icons) when there is one
+  function logo(n) {
+    var icons = window.TECH_ICONS || {}, k = String(n || "").replace(/\s+\d+$/, "");
+    return icons[k] ? '<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[k] + '"/></svg>' : "";
+  }
+  function side(n, id, title, ic) {
+    return '<div class="sec-side"><span class="sec-ic" aria-hidden="true">' + icon(ic) + '</span><p class="eyebrow">' + n + '</p><h2 id="' + id + '-h">' + title + "</h2></div>";
+  }
   function caseStudy(p, label) {
     var parts = [["The problem", p.problem], ["The approach", p.approach], ["What was hard", p.challenge], ["The outcome", p.outcome], ["Looking back", p.reflection]]
       .filter(function (x) { return has(x[1]); });
@@ -60,10 +80,11 @@
   // ======================================================================
   function renderWork() {
     document.title = name + " — " + (P.headline || "Software engineer");
-    var nav = [["experience", "Experience"], ["projects", "Projects"], ["skills", "Skills"], ["contact", "Contact"]];
+    var nav = [["experience", "Experience", "briefcase"], ["projects", "Projects", "code"], ["skills", "Skills", "layers"], ["contact", "Contact", "send"]];
     $("#ed-header").innerHTML = '<div class="navpill"><a class="mark" href="#top" aria-label="Back to top"><span>' + esc(initials) + "</span></a>" +
-      '<nav aria-label="Sections">' + nav.map(function (n) { return '<a href="#' + n[0] + '">' + n[1] + "</a>"; }).join("") + "</nav>" +
-      (has(links.email) ? '<a class="nav-cta" href="mailto:' + esc(links.email) + '">Hire me</a>' : "") + "</div>";
+      '<nav aria-label="Sections">' + nav.map(function (n) { return '<a href="#' + n[0] + '">' + icon(n[2]) + "<span>" + n[1] + "</span></a>"; }).join("") + "</nav>" +
+      (has(links.email) ? '<a class="nav-cta" href="mailto:' + esc(links.email) + '">' + icon("spark") + "Hire me</a>" : "") + "</div>" +
+      '<div class="scrollbar" aria-hidden="true"><span></span></div>';
 
     // the profile, written as code: every value comes from content.js
     var lead = (C.experience || []).filter(function (x) { return /lead/i.test(x.role); })[0];
@@ -95,7 +116,8 @@
 
     var jobs = (C.experience || []).map(function (x) {
       var yr = (String(x.dates).match(/\d{4}/g) || []);
-      return '<li class="job rv"><div class="job-when"><span class="yr">' + esc(yr[yr.length - 1] || "") + '</span><span class="when">' + esc(x.dates) + "</span></div>" +
+      var ic = /lead|engineer/i.test(x.role) ? "code" : /instruct|teach|lectur/i.test(x.role) ? "board" : /support/i.test(x.role) ? "headset" : "layers";
+      return '<li class="job rv"><span class="node" aria-hidden="true">' + icon(ic) + '</span><div class="job-when"><span class="yr">' + esc(yr[yr.length - 1] || "") + '</span><span class="when">' + esc(x.dates) + "</span></div>" +
         '<div class="job-main"><h3>' + esc(x.role) + '</h3><p class="where">' + esc(x.place) + '</p><ul class="pts">' +
         x.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div></li>";
     }).join("");
@@ -112,7 +134,7 @@
         '<div class="show-text"><span class="idx" aria-hidden="true">' + pad(i + 1) + "</span><h3>" + esc(p.name) + "</h3>" +
           '<p class="meta">' + [p.role, p.timeline].filter(has).map(esc).join(" · ") + "</p>" +
           "<p>" + esc(has(p.summary) ? p.summary : p.oneLiner) + "</p>" +
-          '<ul class="chips">' + (p.tags || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+          '<ul class="chips">' + (p.tags || []).map(function (x) { return "<li>" + logo(x) + esc(x) + "</li>"; }).join("") + "</ul>" +
           (l.length ? '<p class="lnks">' + l.join("") + "</p>" : "") + caseStudy(p) +
         "</div></article>";
     }).join("");
@@ -127,14 +149,16 @@
     }).join("") + "</ul></details>" : "";
 
     var skills = (C.skills || []).filter(function (s) { return has(s.name); }).map(function (s, i) {
-      return '<li class="rv"><span class="s-i" aria-hidden="true">' + pad(i + 1) + "</span><h3>" + esc(s.name) + "</h3><p>" + esc(s.context) + "</p></li>";
+      var first = s.name.split(/\s*&\s*/)[0], mark = logo(first) || icon(/sql|data/i.test(s.name) ? "db" : /team|lead/i.test(s.name) ? "users" : "spark");
+      return '<li class="glow rv"><span class="sk-ic" aria-hidden="true">' + mark + '</span><span class="s-i" aria-hidden="true">' + pad(i + 1) + "</span><h3>" + esc(s.name) + "</h3><p>" + esc(s.context) + "</p></li>";
     }).join("");
 
     var edu = (A.education || []).map(function (e) {
       var gold = /gold/i.test(e.note);
-      return '<li class="rv' + (gold ? " gold" : "") + '"><h3>' + esc(e.name) + '</h3><p>' + esc(e.place) + '</p><span class="res">' + (gold ? icon("medal") : "") + esc(e.note) + "</span></li>";
+      return '<li class="rv' + (gold ? " gold" : "") + '"><span class="ed-ic" aria-hidden="true">' + icon(gold ? "medal" : "cap") + "</span><h3>" + esc(e.name) + '</h3><p>' + esc(e.place) + '</p><span class="res">' + (gold ? icon("medal") : "") + esc(e.note) + "</span></li>";
     }).join("");
 
+    var statIc = ["briefcase", "rocket", "gh", "chart"];
     $("#ed-body").innerHTML =
       '<section class="hero" aria-label="Introduction"><div class="aurora" aria-hidden="true"></div><div class="spot" aria-hidden="true"></div>' +
         '<div class="wrap hero-grid">' +
@@ -149,27 +173,32 @@
               '<button class="btn btn-ghost" type="button" data-print>' + icon("doc") + "Save CV as PDF</button>" +
             "</div>" +
           "</div>" +
+          '<div class="ed-wrap">' + ["React", "TypeScript", "Python", "PostgreSQL", "Node.js", "TensorFlow"].map(function (n, i) {
+            var c = (tech.filter(function (x) { return x[0] === n; })[0] || [])[1] || "#7bdcff";
+            if (/^#(000|0{6})$/i.test(c)) c = "#e8ecf4";
+            return logo(n) ? '<span class="float f' + (i + 1) + '" style="--c:' + esc(c) + '" aria-hidden="true">' + logo(n) + "</span>" : "";
+          }).join("") +
           '<div class="editor" aria-label="My profile, written as code">' +
             '<div class="ed-top" aria-hidden="true"><i></i><i></i><i></i><span>profile.ts</span></div>' +
             '<pre><code>' + code.map(function (l, i) { return '<span class="ln" data-n="' + (i + 1) + '">' + l + "</span>"; }).join("") + '<span class="caret" aria-hidden="true"></span></code></pre>' +
-          "</div>" +
+          "</div></div>" +
         "</div>" +
         '<div class="scroll-cue" aria-hidden="true"><span></span></div>' +
       "</section>" +
       '<section class="tech" aria-label="Technologies I work with">' + ribbon(tech.slice(0, half), "l") + ribbon(tech.slice(half), "r") + "</section>" +
-      '<section class="nums wrap" aria-label="At a glance"><dl>' + nums.map(function (n) {
-        return '<div class="rv"><dd data-count="' + esc(n[0]) + '">' + esc(n[0]) + "</dd><dt>" + esc(n[1]) + "</dt></div>";
+      '<section class="nums wrap" aria-label="At a glance"><dl>' + nums.map(function (n, i) {
+        return '<div class="rv"><span class="st-ic" aria-hidden="true">' + icon(statIc[i] || "spark") + '</span><dd data-count="' + esc(n[0]) + '">' + esc(n[0]) + "</dd><dt>" + esc(n[1]) + "</dt></div>";
       }).join("") + "</dl></section>" +
-      '<section class="sec wrap" id="experience" aria-labelledby="experience-h"><div class="sec-side"><p class="eyebrow">01</p><h2 id="experience-h">Experience</h2></div><ol class="jobs">' + jobs + "</ol></section>" +
-      '<section class="sec wrap stack" id="projects" aria-labelledby="projects-h"><div class="sec-side"><p class="eyebrow">02</p><h2 id="projects-h">Selected projects</h2></div>' + shows + more + "</section>" +
-      '<section class="sec wrap" id="skills" aria-labelledby="skills-h"><div class="sec-side"><p class="eyebrow">03</p><h2 id="skills-h">Skills</h2></div><div>' +
+      '<section class="sec wrap" id="experience" aria-labelledby="experience-h">' + side("01", "experience", "Experience", "briefcase") + '<ol class="jobs">' + jobs + "</ol></section>" +
+      '<section class="sec wrap stack" id="projects" aria-labelledby="projects-h">' + side("02", "projects", "Selected projects", "code") + '' + shows + more + "</section>" +
+      '<section class="sec wrap" id="skills" aria-labelledby="skills-h">' + side("03", "skills", "Skills", "layers") + '<div>' +
         '<ul class="skills">' + skills + "</ul>" +
         (has(P.alsoUsed) ? '<p class="also"><b>Also used</b> ' + esc(P.alsoUsed) + "</p>" : "") + "</div></section>" +
-      '<section class="sec wrap" id="education" aria-labelledby="education-h"><div class="sec-side"><p class="eyebrow">04</p><h2 id="education-h">Education</h2></div><div>' +
+      '<section class="sec wrap" id="education" aria-labelledby="education-h">' + side("04", "education", "Education", "cap") + '<div>' +
         '<ul class="edu">' + edu + "</ul>" +
         (has(A.languages) ? '<p class="also"><b>Languages</b> ' + esc(A.languages) + "</p>" : "") + "</div></section>" +
       '<section class="cta" id="contact" aria-labelledby="contact-h"><div class="aurora dim" aria-hidden="true"></div><div class="wrap">' +
-        '<p class="eyebrow">05 · Contact</p><h2 id="contact-h">Let\'s build something <em>together.</em></h2>' +
+        '<span class="sec-ic cta-ic" aria-hidden="true">' + icon("send") + '</span><p class="eyebrow">05 · Contact</p><h2 id="contact-h">Let\'s build something <em>together.</em></h2>' +
         '<p class="cta-sub">' + esc((C.contact || {}).text) + "</p>" +
         (has(links.email) ? '<div class="mail-row"><a class="mail" href="mailto:' + esc(links.email) + '">' + esc(links.email) + "</a>" +
           '<button class="copy" type="button" data-copy="' + esc(links.email) + '">' + icon("copy") + '<span>Copy</span></button></div>' : "") +
@@ -183,7 +212,8 @@
 
     typeCode();
     countUp();
-    if (fine && !reduce) { spotlight(); tilt(); }
+    if (fine && !reduce) { spotlight(); tilt(); glow(); magnet(); }
+    progress();
     scrollSpy(".navpill nav a");
   }
 
@@ -217,6 +247,41 @@
       hero.style.setProperty("--mx", (e.clientX - r.left) + "px");
       hero.style.setProperty("--my", (e.clientY - r.top) + "px");
     });
+  }
+  // skill cards light up under the cursor
+  function glow() {
+    $$(".glow").forEach(function (g) {
+      g.addEventListener("pointermove", function (e) {
+        var r = g.getBoundingClientRect();
+        g.style.setProperty("--x", (e.clientX - r.left) + "px");
+        g.style.setProperty("--y", (e.clientY - r.top) + "px");
+      });
+    });
+  }
+  // main buttons lean towards the cursor
+  function magnet() {
+    $$(".btn-primary, .nav-cta").forEach(function (b) {
+      b.addEventListener("pointermove", function (e) {
+        var r = b.getBoundingClientRect();
+        b.style.transform = "translate(" + ((e.clientX - r.left - r.width / 2) * .18) + "px," + ((e.clientY - r.top - r.height / 2) * .3) + "px)";
+      });
+      b.addEventListener("pointerleave", function () { b.style.transform = ""; });
+    });
+  }
+  // reading progress at the top, and the experience timeline filling in
+  function progress() {
+    var bar = $(".scrollbar span"), jobs = $(".jobs"), tick = false;
+    function draw() {
+      tick = false;
+      var d = document.documentElement, max = d.scrollHeight - d.clientHeight;
+      if (bar) bar.style.transform = "scaleX(" + (max > 0 ? d.scrollTop / max : 0) + ")";
+      if (jobs) {
+        var r = jobs.getBoundingClientRect(), k = (innerHeight * .6 - r.top) / r.height;
+        jobs.style.setProperty("--fill", Math.max(0, Math.min(1, k)));
+      }
+    }
+    addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(draw); } }, { passive: true });
+    draw();
   }
   function tilt() {
     $$(".frame").forEach(function (f) {
