@@ -27,6 +27,8 @@
     cat: "#33294a", screen: "#2a2d5c", scr: NIGHT.scr, books: NIGHT.books, metal: "#8a80ad"
   };
   var C, c, city, room;
+  // interaction state: what the pointer is over, and things set off by a click
+  var hover = null, lampOff = false, books = [], gear = [0, 0], fx = { star: null, flash: 0, hearts: [], notes: [], spin: 0, angle: 0 };
 
   // ---------- pixel helpers: no anti-aliasing anywhere ----------
   function rect(x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
@@ -57,6 +59,11 @@
   function outline(pts, col) { pts.forEach(function (p, i) { var q = pts[(i + 1) % pts.length]; line(p[0], p[1], q[0], q[1], col); }); }
   function disc(x, y, r, col) { c.fillStyle = col; for (var j = -r; j <= r; j++) { var w = Math.round(Math.sqrt(r * r + r * 0.6 - j * j)); if (w >= 0) c.fillRect(x - w, y + j, w * 2 + 1, 1); } }
   function art(x, y, map, key) { map.forEach(function (row, j) { for (var i = 0; i < row.length; i++) if (key[row[i]]) rect(x + i, y + j, 1, 1, key[row[i]]); }); }
+  function box(pts) {
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+    return [Math.min.apply(0, xs), Math.min.apply(0, ys), Math.max.apply(0, xs), Math.max.apply(0, ys)];
+  }
+  var HEART = [".x.x.", "xxxxx", "xxxxx", ".xxx.", "..x.."], NOTE = ["..xx", "..x.", "..x.", "xxx.", "xx.."];
   function rng(s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 
   // walls in perspective: u runs from the back of the room (0) to the viewer (1), v from ceiling to floor
@@ -94,6 +101,7 @@
   // ---------- the room ----------
   function drawRoom() {
     var i, r = rng(5);
+    books = [];
     poly([[0, 0], [W, 0], [258, 38], [84, 38]], C.ceil);
     rect(84, 38, 174, 94, C.wall);
     poly([[84, 132], [258, 132], [W, H], [0, H]], C.floor);
@@ -121,22 +129,29 @@
     poly(quad(R, 0.1, 0.16, 0.48, 0.19), C.frame);
     [[0.34, 0.12], [0.55, 0.12]].forEach(function (s) {
       poly(quad(R, 0.1, s[0] - 0.17, 0.48, s[0]), C.ceil);
-      for (var u = s[1]; u < 0.45;) { var w = 0.025 + r() * 0.03, h = 0.09 + r() * 0.055; poly(quad(R, u, s[0] - h, u + w, s[0]), C.books[(r() * 6) | 0]); u += w + (r() > 0.8 ? 0.05 : 0.008); }
+      for (var u = s[1]; u < 0.45;) {
+        var w = 0.025 + r() * 0.03, h = 0.09 + r() * 0.055, bq = quad(R, u, s[0] - h, u + w, s[0]), bc = C.books[(r() * 6) | 0];
+        poly(bq, bc); books.push({ pts: bq, col: bc, box: box(bq) });
+        u += w + (r() > 0.8 ? 0.05 : 0.008);
+      }
       poly(quad(R, 0.08, s[0], 0.5, s[0] + 0.025), C.desk);
     });
     poly(quad(R, 0.58, 0.14, 0.97, 0.5), C.near); outline(quad(R, 0.58, 0.14, 0.97, 0.5), C.frame);
     var g = R(0.78, 0.32), gx = Math.round(g[0]), gy = Math.round(g[1]);
+    gear = [gx, gy];
     for (i = 0; i < 8; i++) { var a = i * Math.PI / 4 + 0.39; rect(gx + Math.cos(a) * 10 - 1, gy + Math.sin(a) * 10 - 1, 3, 3, C.edge); }
     disc(gx, gy, 9, C.edge); disc(gx, gy, 6, C.near); disc(gx, gy, 3, C.lit[4]); disc(gx, gy, 1, C.near);
 
     // lamp on a cabinet, warming the corner
-    dither([[300, 84], [322, 76], [W, 74], [W, 160], [280, 156], [280, 108]], C.warm, 2);
-    poly([[308, 98], [324, 92], [W, 90], [W, 160], [290, 157], [290, 118]], C.warm);
-    dither([[316, 108], [W, 100], [W, 156], [298, 155], [300, 124]], C.warm2, 2);
+    if (!lampOff) {
+      dither([[300, 84], [322, 76], [W, 74], [W, 160], [280, 156], [280, 108]], C.warm, 2);
+      poly([[308, 98], [324, 92], [W, 90], [W, 160], [290, 157], [290, 118]], C.warm);
+      dither([[316, 108], [W, 100], [W, 156], [298, 155], [300, 124]], C.warm2, 2);
+    }
     poly([[286, 157], [300, 151], [W, 151], [W, 166], [286, 166]], C.desk);
     rect(286, 163, 54, 47, C.desk2); rect(286, 163, 54, 1, C.edge); rect(286, 184, 54, 1, C.desk3); rect(308, 172, 12, 2, C.desk3); rect(308, 194, 12, 2, C.desk3);
-    rect(312, 152, 24, 4, C.pot); rect(313, 122, 22, 30, C.lamp); rect(331, 122, 4, 30, C.lamp2); rect(311, 119, 26, 3, C.pot);
-    for (i = 125; i < 152; i += 3) rect(313, i, 22, 1, C.lamp2);
+    rect(312, 152, 24, 4, C.pot); rect(313, 122, 22, 30, lampOff ? C.chair2 : C.lamp); rect(331, 122, 4, 30, lampOff ? C.chair : C.lamp2); rect(311, 119, 26, 3, C.pot);
+    for (i = 125; i < 152; i += 3) rect(313, i, 22, 1, lampOff ? C.chair : C.lamp2);
 
     // telescope at the left window
     line(64, 126, 52, 178, C.metal, 2); line(66, 126, 66, 184, C.desk2, 2); line(68, 126, 82, 176, C.metal, 2);
@@ -190,25 +205,71 @@
     var car = (t * 1.6) % 420 - 60, car2 = 300 - (t * 0.9) % 400;
     rect(car, 84, 11, 2, C.lit2); rect(car + 3, 82, 5, 2, C.lit[4]); rect(car + 11, 84, 2, 1, C.lit[3]); rect(car - 7, 85, 6, 1, C.lit[4]);
     rect(car2, 68, 6, 1, C.lit[0]); rect(car2 + 6, 68, 3, 1, C.lit2);
-    for (i = 0; i < 70; i++) rect((r() * 262 - t * 0.5 + 524) % 262, (r() * 150 + t * (5 + r() * 3)) % 150, 1, 4, C.rain);
+    // the moon glows when you look at it
+    if (hover === "moon") { dither([[214, 46], [238, 46], [242, 58], [238, 70], [214, 70], [210, 58]], C.moon, 3); disc(226, 58, 7, C.moon); disc(230, 58, 7, C.sky); }
+    // a shooting star, behind the glass
+    if (fx.star) {
+      var st = fx.star; st.x -= 4; st.y += 1.6; st.life--;
+      line(st.x, st.y, st.x + 10, st.y - 4, C.star); rect(st.x - 1, st.y, 2, 2, C.lit[3]);
+      if (st.life <= 0) fx.star = null;
+    }
+    var drops = hover === "window" ? 160 : 70;
+    for (i = 0; i < drops; i++) rect((r() * 262 - t * 0.5 + 524) % 262, (r() * 150 + t * (5 + r() * 3)) % 150, 1, 4, C.rain);
+    if (fx.flash > 0) {
+      c.globalAlpha = fx.flash / 5; rect(0, 0, 262, 150, C.lit[3]); c.globalAlpha = 1;
+      if (fx.flash > 2) { var lx = 150 + (fx.bolt || 0); line(lx, 46, lx - 5, 70, C.lit[3], 2); line(lx - 5, 70, lx + 3, 78, C.lit[3], 2); line(lx + 3, 78, lx - 4, 108, C.lit[3], 2); }
+      fx.flash--;
+    }
     c.drawImage(room, 0, 0);
 
     // screens: code on the sides, a survival curve in the middle
     [[115, 99, 31], [198, 99, 31]].forEach(function (m, k) {
-      for (var y = 0; y < 10; y++) { var q = rng(91 + (y + Math.floor(t / 7) + k * 40) * 13); q(); var ind = (q() * 4 | 0) * 2, len = 5 + q() * 12; rect(m[0] + ind, m[1] + y * 2, len, 1, C.scr[(q() * 4) | 0]); if (q() > 0.5) rect(m[0] + ind + len + 1, m[1] + y * 2, 3, 1, C.scr[0]); }
+      var fast = hover === (k ? "screenR" : "screenL");
+      if (fast) { rect(m[0] - 3, m[1] - 3, 35, 1, C.edge); rect(m[0] - 3, m[1] + 23, 35, 1, C.edge); rect(m[0] - 3, m[1] - 3, 1, 27, C.edge); rect(m[0] + 32, m[1] - 3, 1, 27, C.edge); }
+      for (var y = 0; y < 10; y++) { var q = rng(91 + (y + Math.floor(fast ? t : t / 7) + k * 40) * 13); q(); var ind = (q() * 4 | 0) * 2, len = 5 + q() * 12; rect(m[0] + ind, m[1] + y * 2, len, 1, C.scr[(q() * 4) | 0]); if (q() > 0.5) rect(m[0] + ind + len + 1, m[1] + y * 2, 3, 1, C.scr[0]); }
     });
     rect(153, 97, 1, 12, C.scr[3]); rect(153, 109, 38, 1, C.scr[3]);
-    for (i = 0; i < 36; i++) if (i < 12 + (t * 0.5) % 40) rect(154 + i, 97 + Math.floor(i / 5) * 1.3, 1, 1, C.scr[1]);
-    for (i = 0; i < 36; i++) if (i < 12 + (t * 0.5) % 40) rect(154 + i, 98 + Math.floor(i / 3.4), 1, 1, C.scr[0]);
-    // the hood sits in front of the middle screen
-    c.drawImage(room, 158, 108, 29, 26, 158, 108, 29, 26);
+    var drawn = hover === "screenM" ? (t * 3) % 48 : 12 + (t * 0.5) % 40;
+    for (i = 0; i < 36; i++) if (i < drawn) rect(154 + i, 97 + Math.floor(i / 5) * 1.3, 1, 1, C.scr[1]);
+    for (i = 0; i < 36; i++) if (i < drawn) rect(154 + i, 98 + Math.floor(i / 3.4), 1, 1, C.scr[0]);
+    if (hover === "screenM") { rect(148, 91, 48, 1, C.edge); rect(148, 92, 1, 30, C.edge); rect(195, 92, 1, 30, C.edge); }
+    // the hood sits in front of the middle screen, nodding along when you hover
+    var bob = hover === "coder" && t % 4 < 2 ? 1 : 0;
+    c.drawImage(room, 158, 108, 29, 26, 158, 108 + bob, 29, 26);
+    if (!reduce && hover === "coder" && t % 6 === 0) fx.notes.push({ x: t % 12 < 6 ? 158 : 185, y: 114, life: 14 });
+    // a book slides up off the shelf
+    if (typeof hover === "number" && books[hover]) {
+      var bk = books[hover];
+      poly(bk.pts, C.ceil);
+      poly(bk.pts.map(function (p) { return [p[0], p[1] - 5]; }), bk.col);
+    }
+    // the gear spins
+    if (hover === "gear" || fx.spin > 0) {
+      fx.angle += fx.spin > 0 ? 0.35 : 0.12; if (fx.spin > 0) fx.spin--;
+      var gx = gear[0], gy = gear[1];
+      disc(gx, gy, 12, C.near);
+      for (i = 0; i < 8; i++) { var a = i * Math.PI / 4 + 0.39 + fx.angle; rect(gx + Math.cos(a) * 10 - 1, gy + Math.sin(a) * 10 - 1, 3, 3, C.edge); }
+      disc(gx, gy, 9, C.edge); disc(gx, gy, 6, C.near); disc(gx, gy, 3, C.lit[4]); disc(gx, gy, 1, C.near);
+    }
+    // the lamp's glow breathes
+    if (hover === "lamp" && !lampOff && t % 6 < 3) dither([[306, 112], [340, 104], [340, 162], [296, 160], [298, 120]], C.lamp, 3);
+    // the plant's flowers twinkle
+    if (hover === "plant") [[8, 146], [28, 138], [36, 160], [16, 166], [2, 168], [24, 178]].forEach(function (p, k) {
+      if ((t + k) % 3 === 0) { rect(p[0] - 2, p[1], 5, 1, C.lit[3]); rect(p[0], p[1] - 2, 1, 5, C.lit[3]); }
+    });
 
-    // steam
-    for (i = 0; i < 5; i++) { var s = (t * 0.5 + i * 3) % 14; if (s < 12) rect(119 + Math.round(Math.sin((s + i) * 0.8) * 1.4), 128 - s, 1, 1, C.metal); }
+    // steam (lots more when you hover over the mug)
+    var puffs = hover === "mug" ? 12 : 5, high = hover === "mug" ? 22 : 14;
+    for (i = 0; i < puffs; i++) { var s = (t * 0.5 + i * 3) % high; if (s < high - 2) rect(119 + Math.round(Math.sin((s + i) * 0.8) * (hover === "mug" ? 2.5 : 1.4)), 128 - s, 1, 1, C.metal); }
     // the cat has found the warm spot by the lamp
-    art(292, 142, CAT, { x: C.cat, g: (t % 46) < 3 ? C.cat : "#ffd166" });
-    var tail = Math.round(Math.sin(t * 0.18) * 2);
+    var pet = hover === "cat";
+    art(292, 142, CAT, { x: C.cat, g: !pet && (t % 46) < 3 ? C.cat : "#ffd166" });
+    var tail = Math.round(Math.sin(t * (pet ? 0.6 : 0.18)) * (pet ? 3 : 2));
     line(301, 152, 306, 151, C.cat, 2); line(306, 151, 307 + tail, 145, C.cat, 2);
+    if (!reduce && pet && t % 5 === 0) fx.hearts.push({ x: 294 + (t % 3) * 2, y: 138, life: 16 });
+    // hearts from the cat, notes from the headphones
+    fx.hearts = fx.hearts.filter(function (h) { h.y -= 1; h.life--; art(Math.round(h.x + Math.sin(h.life * 0.6)), Math.round(h.y), HEART, { x: C.lit[4] }); return h.life > 0; });
+    fx.notes = fx.notes.filter(function (n) { n.y -= 1.2; n.x += n.x < 172 ? -0.6 : 0.6; n.life--; art(Math.round(n.x), Math.round(n.y), NOTE, { x: C.scr[n.life % 4] }); return n.life > 0; });
   }
 
   function layer(draw) {
@@ -228,6 +289,82 @@
     if (!reduce && visible && !document.hidden) timer = setInterval(function () { frame(++t); }, 110);
   }
   build(); run();
+
+  // ---------- hover and click ----------
+  var SPOTS = [
+    ["cat", [288, 136, 312, 157], "the cat · purr"],
+    ["lamp", [308, 116, 340, 158], "lamp · click to switch"],
+    ["mug", [113, 124, 128, 139], "a hot drink"],
+    ["screenM", [148, 92, 196, 108], "survival curve"],
+    ["coder", [148, 108, 198, 178], "lo-fi on · click"],
+    ["screenL", [110, 94, 150, 124], "compiling…"],
+    ["screenR", [194, 94, 234, 124], "code review"],
+    ["gear", null, "gear · click to spin"],
+    ["books", null, "pick a book"],
+    ["moon", [214, 46, 238, 70], "make a wish"],
+    ["scope", [28, 84, 94, 132], "spot a shooting star"],
+    ["plant", [0, 128, 46, 210], "blooming"],
+    ["window", [88, 44, 254, 122], "rain · click for thunder"],
+    ["window", [0, 30, 84, 150], "rain · click for thunder"]
+  ];
+  function inBox(b, x, y) { return x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]; }
+  function spotAt(x, y) {
+    for (var i = 0; i < SPOTS.length; i++) {
+      var sp = SPOTS[i];
+      if (sp[0] === "gear") { if (Math.abs(x - gear[0]) < 14 && Math.abs(y - gear[1]) < 14) return { id: "gear", tip: sp[2] }; continue; }
+      if (sp[0] === "books") { for (var k = 0; k < books.length; k++) if (inBox(books[k].box, x, y)) return { id: k, tip: sp[2] }; continue; }
+      if (inBox(sp[1], x, y)) return { id: sp[0], tip: sp[2] };
+    }
+    return null;
+  }
+  function shootingStar() { if (!reduce && !fx.star) fx.star = { x: 150 + Math.random() * 100, y: 50 + Math.random() * 12, life: 16 }; }
+  var hero = canvas.closest(".hero") || canvas.parentNode, tip = document.createElement("div");
+  tip.className = "room-tip"; tip.setAttribute("aria-hidden", "true");
+  document.body.appendChild(tip);
+  // text and buttons win; empty space inside a wide heading does not
+  function overText(e) {
+    var el = e.target;
+    if (!el.closest) return false;
+    if (el.closest("a, button, input, .hero-panel, .readout")) return true;
+    var blk = el.closest("h1, h2, p, dl, li");
+    if (!blk) return false;
+    var walk = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT), r = document.createRange(), n;
+    while ((n = walk.nextNode())) {
+      if (!n.nodeValue.trim()) continue;
+      r.selectNodeContents(n);
+      if (Array.prototype.some.call(r.getClientRects(), function (q) { return e.clientX >= q.left - 4 && e.clientX <= q.right + 4 && e.clientY >= q.top && e.clientY <= q.bottom; })) return true;
+    }
+    return false;
+  }
+  function locate(e) {
+    if (overText(e)) return null;
+    var b = canvas.getBoundingClientRect();
+    if (!b.width || e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return null;
+    return spotAt((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H);
+  }
+  function setHover(sp, e) {
+    var id = sp ? sp.id : null;
+    if (id === "moon" || id === "scope") shootingStar();
+    if (id !== hover) { hover = id; if (!timer) frame(t); }
+    hero.classList.toggle("room-hot", !!sp);
+    if (sp && e) { tip.textContent = sp.tip; tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px"; tip.classList.add("on"); }
+    else tip.classList.remove("on");
+  }
+  hero.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") setHover(locate(e), e); });
+  hero.addEventListener("pointerleave", function () { setHover(null); });
+  hero.addEventListener("click", function (e) {
+    var sp = locate(e);
+    if (!sp) return;
+    if (reduce && sp.id !== "lamp") return;
+    if (sp.id === "lamp") { lampOff = !lampOff; room = layer(drawRoom); }
+    else if (sp.id === "window") { fx.flash = 5; fx.bolt = Math.round(Math.random() * 80 - 40); }
+    else if (sp.id === "gear") fx.spin = 30;
+    else if (sp.id === "cat") for (var i = 0; i < 4; i++) fx.hearts.push({ x: 290 + i * 4, y: 140 + i * 3, life: 14 + i * 3 });
+    else if (sp.id === "coder") for (var j = 0; j < 4; j++) fx.notes.push({ x: j % 2 ? 186 : 157, y: 116 + j * 3, life: 12 + j * 3 });
+    else if (sp.id === "moon" || sp.id === "scope") { fx.star = null; shootingStar(); }
+    if (e.pointerType !== "mouse") { hover = sp.id; setTimeout(function () { if (hover === sp.id) { hover = null; if (!timer) frame(t); } }, 1600); }
+    frame(t);
+  });
   document.addEventListener("themechange", build);
   document.addEventListener("visibilitychange", run);
   if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; run(); }).observe(canvas);

@@ -748,6 +748,14 @@ h2 { font-weight: 600; }
 /* ---------- Pixel room (hero) ---------- */
 .room { display: block; width: 100%; aspect-ratio: 340 / 210; image-rendering: pixelated; pointer-events: none; }
 .hero:has(.room) { padding-top: 0; }
+.hero.room-hot { cursor: pointer; }
+.room-tip { position: fixed; z-index: 45; left: 0; top: 0; pointer-events: none; padding: .3rem .6rem; white-space: nowrap;
+  font: .7rem/1.2 var(--font-pixel); letter-spacing: .04em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent);
+  box-shadow: 3px 3px 0 var(--accent-2), 0 0 18px -4px var(--accent); opacity: 0; transform: translate(14px, 14px) scale(.8); transform-origin: left top;
+  transition: opacity .15s, transform .2s var(--ease); }
+.room-tip.on { opacity: 1; transform: translate(14px, 14px); }
+@media (hover: none) { .room-tip { display: none; } }
+@media print { .room-tip { display: none !important; } }
 .hero-name, .stat-num { font-family: var(--font-pixel); }
 .hero-name { font-size: clamp(3rem, 6.1vw, 6.4rem); letter-spacing: -.06em; line-height: .84; margin-bottom: var(--space-3); }
 .hero .hero-grid { justify-items: start; }
