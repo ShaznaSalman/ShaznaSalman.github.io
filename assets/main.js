@@ -148,7 +148,7 @@
   // ---------- categories ----------
   function grouped() {
     var all = projects.map(function (p) {
-      return { category: p.category, name: p.name, year: p.timeline, desc: p.oneLiner, tech: (p.tags || []).slice(0, 3).join(" · "), live: p.live, repo: p.repo, cs: ready(p) ? caseUrl(p) : "" };
+      return { category: p.category, name: p.name, year: p.timeline, desc: p.oneLiner, tech: (p.tags || []).slice(0, 3).join(" · "), live: p.live, repo: p.repo, image: p.image, about: p.summary, cs: ready(p) ? caseUrl(p) : "" };
     }).concat(C.archive || []);
     var cats = C.categories || [];
     var known = cats.map(function (c) { return c.id; });
@@ -168,8 +168,8 @@
     if (has(m.live)) acts.push(ext(m.live, "Live" + who + " " + ARROW));
     if (has(m.repo)) acts.push(ext(m.repo, "Code" + who + " " + ARROW));
     var year = String(m.year || "").match(/\d{4}/);
-    return '<li><span class="more-year">' + (year ? year[0] : "") + "</span>" +
-      '<div class="more-main"><h3>' + esc(m.name) + "</h3><p>" + esc(m.desc) + "</p></div>" +
+    return '<li class="has-preview" data-preview="' + previews.push(m) + '"><span class="more-year">' + (year ? year[0] : "") + "</span>" +
+      '<div class="more-main"><h3><button class="more-open" type="button" aria-haspopup="dialog">' + esc(m.name) + '<span class="visually-hidden">: details</span></button></h3><p>' + esc(m.desc) + "</p></div>" +
       '<span class="more-tech">' + esc(m.tech || "") + "</span>" +
       '<span class="more-links">' + acts.join("") + "</span></li>";
   }
@@ -183,9 +183,11 @@
         return '<section class="cat" id="' + esc(g.id) + '" aria-labelledby="' + esc(g.id) + '-h"><h2 id="' + esc(g.id) + '-h">' + esc(g.name) + "</h2>" +
           '<ul class="more-list">' + g.items.map(projectRow).join("") + "</ul></section>";
       }).join("") + "</div>");
+    hoverPreview(".has-preview", function (row) { return previews[+row.getAttribute("data-preview") - 1]; });
+    projectDetails();
     set("#contact", '<div class="wrap">' + contactBlock() + "</div>");
     // the sections are created by script, so jump to the linked one ourselves
-    var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    var target = location.hash.length > 1 && !/^#app-/.test(location.hash) && document.getElementById(location.hash.slice(1));
     if (target) target.scrollIntoView();
   }
 
@@ -242,7 +244,10 @@
         '<div class="project-foot">' + tags(p.tags) + '<div class="actions">' + live + code + "</div></div>" +
       "</li>";
     }).join(""));
-    hoverPreview(featured);
+    hoverPreview(".project", function (row) {
+      var p = featured[+row.getAttribute("data-index")];
+      return { name: p.name, image: p.image, category: p.category, tech: (p.tags || []).slice(0, 3).join(" · ") };
+    });
 
     // everything else lives on the "All projects" page, one tile per category
     var groups = grouped();
@@ -316,7 +321,112 @@
   }
 
   // signature interaction: project screenshot follows the cursor on desktop
-  function hoverPreview(list) {
+  var previews = [];
+  function previewCard(m) {
+    if (has(m.image)) return '<img src="' + esc(m.image) + '" alt="">';
+    var cats = C.categories || [], icons = window.TECH_ICONS || {};
+    var i = Math.max(0, cats.map(function (c) { return c.id; }).indexOf(m.category));
+    var cat = (cats[i] || {}).name || "";
+    var logos = String(m.tech || "").split(/\s*·\s*/).filter(function (x) { return icons[x]; }).slice(0, 4).map(function (x) {
+      return '<svg viewBox="0 0 24 24"><path d="' + icons[x] + '"/></svg>';
+    }).join("");
+    return '<div class="pv-gen" style="--h:' + (190 + i * 47) % 360 + '"><span class="pv-cat">' + esc(cat) + "</span>" +
+      (logos ? '<span class="pv-logos">' + logos + "</span>" : "") +
+      '<b class="pv-name">' + esc(m.name) + '</b><span class="pv-tech">' + esc(m.tech || "") + "</span></div>";
+  }
+  // ---------- project details: click a row to see what the app is about ----------
+  // a technology's brand colour and logo, from the tech list in content.js
+  var TECH_ALIAS = { "HTML": "HTML5", "CSS": "CSS3", "Spring": "Spring Boot", "Node": "Node.js", "React Native": "React", "Postgres": "PostgreSQL", "Express": "Express.js", "Tailwind": "Tailwind CSS" };
+  var TECH_EXTRA = { "Flutter": "#54c5f8", "Dart": "#3fb6e8", "Supabase": "#3ecf8e", "Firebase": "#ffca28", "Prisma": "#8b93ff", "Vite": "#8f8cff", "Astro": "#ff7a2f",
+    "Power BI": "#f2c811", "Tableau": "#e97627", "DAX": "#f2c811", "Swift": "#f05138", "SwiftUI": "#2f9bff", "Tkinter": "#ffd43b", "Spring": "#6db33f", "Android": "#3ddc84" };
+  function techInfo(x) {
+    var key = TECH_ALIAS[x] || x, icons = window.TECH_ICONS || {};
+    var hit = (C.tech || []).filter(function (t) { return t[0].toLowerCase() === key.toLowerCase(); })[0];
+    var col = hit && !/^#(000|0{6}|fff|f{6})$/i.test(hit[1]) ? hit[1] : TECH_EXTRA[key] || null;
+    if (!col) { var h = 0; for (var i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) % 360; col = "hsl(" + h + " 70% 62%)"; }
+    return { color: col, icon: icons[key] || icons[x] || "" };
+  }
+  function slugify(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function projectDetails() {
+    var rows = Array.prototype.slice.call(document.querySelectorAll(".has-preview"));
+    if (!rows.length || !window.HTMLDialogElement) return;
+    var dlg = document.createElement("dialog");
+    dlg.className = "pd";
+    dlg.setAttribute("aria-labelledby", "pd-title");
+    document.body.appendChild(dlg);
+    var cats = C.categories || [], icons = window.TECH_ICONS || {}, cur = 0, opener = null;
+
+    function fill(i) {
+      cur = (i + rows.length) % rows.length;
+      var m = previews[+rows[cur].getAttribute("data-preview") - 1];
+      var cat = (cats.filter(function (c) { return c.id === m.category; })[0] || {}).name || "";
+      var year = String(m.year || "").match(/\d{4}/);
+      var who = '<span class="visually-hidden"> for ' + esc(m.name) + "</span>";
+      var acts = [];
+      if (has(m.live)) acts.push(ext(m.live, "Live demo" + who + " " + ARROW, "btn btn-primary"));
+      if (m.cs) acts.push('<a class="btn' + (has(m.live) ? "" : " btn-primary") + '" href="' + m.cs + '">Read the case study' + who + "</a>");
+      if (has(m.repo)) acts.push(ext(m.repo, "View the code" + who + " " + ARROW, "btn"));
+      var tech = String(m.tech || "").split(/\s*·\s*/).filter(has);
+      dlg.innerHTML = '<div class="pd-shell' + (has(m.image) ? " pd-wide" : "") + '">' +
+        '<button class="pd-close" type="button" aria-label="Close">×</button>' +
+        '<div class="pd-media" aria-hidden="true">' + previewCard(m) + "</div>" +
+        '<div class="pd-body"><div class="pd-col">' +
+          '<p class="pd-kicker">' + [cat, year ? year[0] : ""].filter(has).map(esc).join(" · ") + "</p>" +
+          '<h2 id="pd-title">' + esc(m.name) + "</h2>" +
+          '<p class="pd-lead">' + esc(m.desc) + "</p>" +
+          (has(m.about) && m.about !== m.desc ? '<p class="pd-about">' + esc(m.about) + "</p>" : "") +
+          '</div><div class="pd-col">' +
+          (m.features && m.features.length ? '<h3 class="pd-h">What it does</h3><ul class="pd-feats">' + m.features.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
+          (tech.length ? '<h3 class="pd-h">Built with</h3><ul class="pd-tech">' + tech.map(function (x) {
+            var ti = techInfo(x);
+            return '<li style="--c:' + esc(ti.color) + '">' + (ti.icon ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ti.icon + '"/></svg>' : '<i aria-hidden="true"></i>') + esc(x) + "</li>";
+          }).join("") + "</ul>" : "") +
+          (acts.length ? '<div class="pd-acts">' + acts.join("") + "</div>" : "") +
+        "</div></div>" +
+        '<div class="pd-nav"><button type="button" data-step="-1">← Previous</button><span>' + pad(cur + 1) + " / " + pad(rows.length) + '</span><button type="button" data-step="1">Next →</button></div>' +
+      "</div>";
+      dlg.scrollTop = 0;
+      try { history.replaceState(null, "", "#app-" + slugify(m.name)); } catch (e) {}
+    }
+    function open(i, from) {
+      opener = from || null;
+      fill(i);
+      var pv = document.querySelector(".cursor-preview");
+      if (pv) pv.classList.remove("on");
+      document.documentElement.classList.add("pd-lock");
+      if (!dlg.open) dlg.showModal();
+      dlg.querySelector(".pd-close").focus();
+    }
+    dlg.addEventListener("close", function () {
+      document.documentElement.classList.remove("pd-lock");
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      if (opener && document.contains(opener)) opener.focus();
+    });
+    dlg.addEventListener("click", function (e) {
+      if (e.target === dlg || e.target.closest(".pd-close")) return dlg.close();
+      var step = e.target.closest("[data-step]");
+      if (step) { fill(cur + +step.getAttribute("data-step")); step = dlg.querySelector('[data-step="' + step.getAttribute("data-step") + '"]'); if (step) step.focus(); }
+    });
+    dlg.addEventListener("keydown", function (e) {
+      if (e.target.closest && e.target.closest("a")) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); fill(cur + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); fill(cur - 1); }
+    });
+    rows.forEach(function (row, i) {
+      row.addEventListener("click", function (e) {
+        if (e.target.closest("a")) return;
+        if (window.getSelection && String(window.getSelection())) return;
+        open(i, row.querySelector(".more-open"));
+      });
+    });
+    // a shared link such as projects.html#app-crumb-couture opens that project
+    var m = location.hash.match(/^#app-(.+)$/);
+    if (m) rows.forEach(function (row, i) {
+      if (slugify(previews[+row.getAttribute("data-preview") - 1].name) === m[1]) open(i, row.querySelector(".more-open"));
+    });
+  }
+
+  function hoverPreview(sel, dataFor) {
     if (!finePointer || reduce) return;
     var box = document.createElement("div");
     box.className = "cursor-preview";
@@ -328,12 +438,13 @@
       box.style.left = cx + "px"; box.style.top = cy + "px";
       raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.5 ? requestAnimationFrame(loop) : null;
     }
-    document.querySelectorAll(".project").forEach(function (row) {
-      var p = list[+row.getAttribute("data-index")];
-      if (!has(p.image) && !DRAFT) return;
+    document.querySelectorAll(sel).forEach(function (row) {
+      var m = dataFor(row);
+      if (!m) return;
       row.addEventListener("mouseenter", function (e) {
-        box.innerHTML = has(p.image) ? '<img src="' + esc(p.image) + '" alt="">' : slot((p.name || "project") + " screenshot", "block");
-        cx = x = e.clientX; cy = y = e.clientY;
+        box.innerHTML = previewCard(m);
+        cx = x = e.clientX + 200; cy = y = e.clientY;
+        box.style.left = cx + "px"; box.style.top = cy + "px";
         box.classList.add("on");
       });
       row.addEventListener("mousemove", function (e) {
