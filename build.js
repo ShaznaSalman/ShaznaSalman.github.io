@@ -29,7 +29,7 @@ const copy = f => {
 };
 const local = f => f && !/^https?:/.test(f);
 ["assets/styles.css", "assets/main.js", "assets/gears.js", "assets/room.js", "assets/tech-icons.js", "assets/editions.js", "assets/work.css", "assets/academic.css", "academic.html", "favicon.svg", "images/og-image.png"].forEach(copy);
-[...C.projects.map(p => p.image), C.about.photo, C.links.resume].filter(local).forEach(copy);
+[...C.projects.map(p => p.image), ...(C.archive || []).map(a => a.image), C.about.photo, C.links.resume].filter(local).forEach(copy);
 write("content.js", "window.CONTENT = " + JSON.stringify({ ...C, draftMode: false, built: true }) + ";\n");
 
 // ---------- pages ----------
