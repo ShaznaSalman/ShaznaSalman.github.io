@@ -338,7 +338,8 @@
   // a technology's brand colour and logo, from the tech list in content.js
   var TECH_ALIAS = { "HTML": "HTML5", "CSS": "CSS3", "Spring": "Spring Boot", "Node": "Node.js", "React Native": "React", "Postgres": "PostgreSQL", "Express": "Express.js", "Tailwind": "Tailwind CSS" };
   var TECH_EXTRA = { "Flutter": "#54c5f8", "Dart": "#3fb6e8", "Supabase": "#3ecf8e", "Firebase": "#ffca28", "Prisma": "#8b93ff", "Vite": "#8f8cff", "Astro": "#ff7a2f",
-    "Power BI": "#f2c811", "Tableau": "#e97627", "DAX": "#f2c811", "Swift": "#f05138", "SwiftUI": "#2f9bff", "Tkinter": "#ffd43b", "Spring": "#6db33f", "Android": "#3ddc84" };
+    "Power BI": "#f2c811", "Tableau": "#e97627", "DAX": "#f2c811", "Swift": "#f05138", "SwiftUI": "#2f9bff", "Tkinter": "#ffd43b", "Spring": "#6db33f", "Android": "#3ddc84",
+    "DuckDB": "#fff000", "dbt": "#ff694b", "Airflow": "#017cee", "FastAPI": "#009688", "Streamlit": "#ff4b4b" };
   function techInfo(x) {
     var key = TECH_ALIAS[x] || x, icons = window.TECH_ICONS || {};
     var hit = (C.tech || []).filter(function (t) { return t[0].toLowerCase() === key.toLowerCase(); })[0];
